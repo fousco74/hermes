@@ -16,10 +16,10 @@ const CHANNEL_META: Record<
   InteractionChannelDTO,
   { label: string; icon: typeof ChatFillIcon; className: string }
 > = {
-  "appel-entrant": { label: "Appel entrant", icon: PhoneOutlineIcon, className: "bg-[#dcebff] text-[#0a51af]" },
-  "appel-sortant": { label: "Appel sortant", icon: PhoneSolidIcon, className: "bg-[#e3fff0] text-success" },
-  agence: { label: "Agence", icon: TownHallIcon, className: "bg-[#fef2ec] text-brand" },
-  chat: { label: "Chat", icon: ChatFillIcon, className: "bg-[#ffe2f5] text-accent-pink" },
+  "appel-entrant": { label: "Appel entrant", icon: PhoneOutlineIcon, className: "bg-info-tint text-info" },
+  "appel-sortant": { label: "Appel sortant", icon: PhoneSolidIcon, className: "bg-success-tint text-success" },
+  agence: { label: "Agence", icon: TownHallIcon, className: "bg-brand-soft text-brand" },
+  chat: { label: "Chat", icon: ChatFillIcon, className: "bg-accent-pink-soft text-accent-pink" },
 };
 
 type Filter = "tout" | InteractionChannelDTO;
@@ -46,10 +46,10 @@ export default function InteractionsView() {
   );
 
   return (
-    <section className="rounded-[15px] bg-white p-6 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <section className="rounded-panel bg-card p-6 shadow-card">
       <div className="flex items-center gap-2.5">
         <h2 className="text-sm font-bold text-ink">Interactions</h2>
-        <span className="grid h-[25px] min-w-[35px] place-items-center rounded-[5px] bg-brand-soft px-2 text-xs font-bold text-brand shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+        <span className="grid h-[25px] min-w-[35px] place-items-center rounded-chip bg-brand-soft px-2 text-xs font-bold text-brand shadow-card">
           {data.length}
         </span>
       </div>
@@ -87,7 +87,7 @@ export default function InteractionsView() {
           return (
             <article
               key={i.id}
-              className="flex items-center gap-4 rounded-[12px] border border-black/5 p-3"
+              className="flex items-center gap-4 rounded-row border border-black/5 p-3"
             >
               <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", meta.className)}>
                 <Icon className="h-5 w-5" />
@@ -97,14 +97,14 @@ export default function InteractionsView() {
                 <p className="truncate text-xs text-muted">{i.subtitle}</p>
               </div>
               <div className="hidden items-center gap-2 sm:flex">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-[10px] text-white">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-micro text-white">
                   {i.clientInitials}
                 </span>
                 <span className="text-xs text-ink">{i.clientName}</span>
               </div>
               <div className="shrink-0 text-right">
                 <p className="text-xs font-bold text-ink">{i.timeLabel}</p>
-                <p className="text-[10px] text-muted-soft">{i.dateLabel}</p>
+                <p className="text-micro text-muted-soft">{i.dateLabel}</p>
               </div>
             </article>
           );

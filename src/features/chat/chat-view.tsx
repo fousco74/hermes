@@ -46,7 +46,7 @@ export default function ChatView() {
   };
 
   return (
-    <section className="grid h-[calc(100vh-140px)] grid-cols-1 overflow-hidden rounded-[15px] bg-white shadow-[0_0_2px_0_rgba(0,0,0,0.25)] lg:grid-cols-[300px_minmax(0,1fr)]">
+    <section className="grid h-[calc(100vh-140px)] grid-cols-1 overflow-hidden rounded-panel bg-card shadow-card lg:grid-cols-[300px_minmax(0,1fr)]">
       {/* Liste des conversations */}
       <aside className="border-b border-black/5 lg:border-b-0 lg:border-r">
         <div className="border-b border-black/5 p-4">
@@ -73,7 +73,7 @@ export default function ChatView() {
                   <span className="block truncate text-sm font-bold text-ink">{c.clientName}</span>
                   <span className="block truncate text-xs text-muted-soft">{c.lastMessage}</span>
                 </span>
-                <span className="shrink-0 text-[10px] text-muted-soft">{c.lastAtLabel}</span>
+                <span className="shrink-0 text-micro text-muted-soft">{c.lastAtLabel}</span>
               </button>
             </li>
           ))}
@@ -95,7 +95,7 @@ export default function ChatView() {
           )}
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto bg-[#fbfcfe] p-4">
+        <div className="flex-1 space-y-3 overflow-y-auto bg-row p-4">
           {messages.map((m) => (
             <div
               key={m.id}
@@ -103,14 +103,14 @@ export default function ChatView() {
             >
               <div
                 className={cn(
-                  "max-w-[75%] rounded-[14px] px-3 py-2 text-sm",
+                  "max-w-[75%] rounded-panel px-3 py-2 text-sm",
                   m.author === "AGENT"
                     ? "bg-brand text-white"
-                    : "bg-white text-ink shadow-[0_0_2px_0_rgba(0,0,0,0.15)]",
+                    : "bg-card text-ink shadow-card",
                 )}
               >
                 <p>{m.body}</p>
-                <p className={cn("mt-1 text-right text-[10px]", m.author === "AGENT" ? "text-white/70" : "text-muted-soft")}>
+                <p className={cn("mt-1 text-right text-micro", m.author === "AGENT" ? "text-white/70" : "text-muted-soft")}>
                   {m.timeLabel}
                 </p>
               </div>
@@ -127,13 +127,13 @@ export default function ChatView() {
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Écrire un message…"
             disabled={!activeId}
-            className="flex-1 rounded-[10px] border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand disabled:opacity-50"
+            className="flex-1 rounded-field border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={!activeId || send.isPending || draft.trim().length === 0}
             aria-label="Envoyer"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-linear-to-r from-brand to-brand-light text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-field bg-gradient-brand text-white transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             <SendIcon className="h-5 w-5" />
           </button>

@@ -13,7 +13,7 @@ export default function HistoryView() {
   });
 
   return (
-    <section className="rounded-[15px] bg-white p-6 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <section className="rounded-panel bg-card p-6 shadow-card">
       <h2 className="text-sm font-bold text-ink">Historique d&apos;activité</h2>
 
       {isLoading ? <p className="mt-4 text-sm text-muted-soft">Chargement…</p> : null}
@@ -34,7 +34,7 @@ export default function HistoryView() {
                 <span
                   className={cn(
                     "grid h-9 w-9 shrink-0 place-items-center rounded-full",
-                    isReclamation ? "bg-[#ffecec] text-danger" : "bg-[#dcebff] text-[#0a51af]",
+                    isReclamation ? "bg-danger-soft text-danger" : "bg-info-tint text-info",
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -44,7 +44,7 @@ export default function HistoryView() {
               <div className="min-w-0 flex-1 pb-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-bold text-ink">{item.title}</p>
-                  <p className="text-[11px] text-muted-soft">
+                  <p className="text-mini text-muted-soft">
                     {item.dateLabel} · {item.timeLabel}
                   </p>
                 </div>
@@ -53,7 +53,7 @@ export default function HistoryView() {
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[8px] text-white">
                     {item.clientInitials}
                   </span>
-                  <span className="text-[11px] text-muted-soft">{item.clientName}</span>
+                  <span className="text-mini text-muted-soft">{item.clientName}</span>
                 </div>
               </div>
             </li>

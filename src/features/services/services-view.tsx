@@ -16,21 +16,21 @@ export default function ServicesView() {
   return (
     <div className="space-y-6">
       <section className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-        <article className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+        <article className="rounded-panel bg-card p-5 shadow-card">
           <p className="text-sm font-bold text-ink">Services actifs</p>
-          <p className="mt-3 text-[34px] font-bold leading-none text-ink">{data.length}</p>
+          <p className="mt-3 text-metric font-bold leading-none text-ink">{data.length}</p>
         </article>
-        <article className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+        <article className="rounded-panel bg-card p-5 shadow-card">
           <p className="text-sm font-bold text-ink">Abonnements</p>
-          <p className="mt-3 text-[34px] font-bold leading-none text-ink">{totalSubs}</p>
+          <p className="mt-3 text-metric font-bold leading-none text-ink">{totalSubs}</p>
         </article>
-        <article className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+        <article className="rounded-panel bg-card p-5 shadow-card">
           <p className="text-sm font-bold text-ink">Catalogue</p>
           <p className="mt-3 text-sm text-muted-soft">Offres souscrites par les clients</p>
         </article>
       </section>
 
-      <section className="rounded-[15px] bg-white p-6 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+      <section className="rounded-panel bg-card p-6 shadow-card">
         <h2 className="text-sm font-bold text-ink">Services & abonnements</h2>
 
         {isLoading ? <p className="mt-4 text-sm text-muted-soft">Chargement…</p> : null}
@@ -45,7 +45,7 @@ export default function ServicesView() {
           {data.map((s) => (
             <article
               key={s.name}
-              className="flex items-start gap-3 rounded-[15px] border border-black/5 p-4"
+              className="flex items-start gap-3 rounded-panel border border-black/5 p-4"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-soft">
                 <ToolboxIcon className="h-6 w-6 text-brand" />
@@ -53,7 +53,7 @@ export default function ServicesView() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-ink">{s.name}</p>
                 <p className="text-xs text-muted">{s.detail}</p>
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-[5px] bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-chip bg-brand-soft px-2 py-0.5 text-mini font-bold text-brand">
                   <ServicesIcon className="h-3.5 w-3.5" />
                   {s.subscribers} abonné{s.subscribers > 1 ? "s" : ""}
                 </p>

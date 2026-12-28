@@ -17,7 +17,7 @@ function Toggle({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-[10px] border border-black/5 px-4 py-3">
+    <div className="flex items-center justify-between rounded-field border border-black/5 px-4 py-3">
       <span className="text-sm text-ink">{label}</span>
       <button
         type="button"
@@ -31,7 +31,7 @@ function Toggle({
       >
         <span
           className={cn(
-            "absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all",
+            "absolute top-0.5 h-5 w-5 rounded-full bg-card transition-all",
             checked ? "left-[22px]" : "left-0.5",
           )}
         />
@@ -77,7 +77,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
       }}
       className="grid grid-cols-1 gap-6 lg:grid-cols-2"
     >
-      <section className="rounded-[15px] bg-white p-6 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+      <section className="rounded-panel bg-card p-6 shadow-card">
         <h2 className="text-sm font-bold text-ink">Profil agent</h2>
         <div className="mt-4 space-y-4">
           <div>
@@ -85,7 +85,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
             <input
               value={form.displayName}
               onChange={(e) => set("displayName", e.target.value)}
-              className="w-full rounded-[10px] border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+              className="w-full rounded-field border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
             />
           </div>
           <div>
@@ -93,7 +93,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
             <input
               value={form.role}
               onChange={(e) => set("role", e.target.value)}
-              className="w-full rounded-[10px] border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+              className="w-full rounded-field border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
             />
           </div>
           <div>
@@ -101,7 +101,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
             <select
               value={form.language}
               onChange={(e) => set("language", e.target.value)}
-              className="w-full rounded-[10px] border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+              className="w-full rounded-field border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
             >
               <option>Français</option>
               <option>English</option>
@@ -110,7 +110,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
         </div>
       </section>
 
-      <section className="rounded-[15px] bg-white p-6 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+      <section className="rounded-panel bg-card p-6 shadow-card">
         <h2 className="text-sm font-bold text-ink">Préférences</h2>
         <div className="mt-4 space-y-4">
           <div>
@@ -118,7 +118,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
             <select
               value={form.theme}
               onChange={(e) => set("theme", e.target.value)}
-              className="w-full rounded-[10px] border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+              className="w-full rounded-field border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
             >
               <option>Clair</option>
               <option>Sombre</option>
@@ -140,7 +140,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
           <button
             type="submit"
             disabled={save.isPending}
-            className="rounded-[8px] bg-linear-to-r from-brand to-brand-light px-5 py-2 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="rounded-field bg-gradient-brand px-5 py-2 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {save.isPending ? "Enregistrement…" : "Enregistrer"}
           </button>
