@@ -14,7 +14,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-hermes}
     ports:
       # Optionnel : accès à MySQL depuis l'hôte (inspection). À retirer si non utilisé.
-      - "3306:3306"
+      - "3308:3306"
     volumes:
       - hermes-mysql-data:/var/lib/mysql
     healthcheck:
@@ -31,11 +31,12 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: ${DATABASE_URL:-mysql://hermes:hermes@db:3306/hermes}
+      # Réseau interne Docker : le service "db" écoute sur 3306 (3308 n'est que le port publié sur l'hôte).
+      DATABASE_URL: mysql://${MYSQL_USER:-hermes}:${MYSQL_PASSWORD:-hermes}@db:3306/${MYSQL_DATABASE:-hermes}
       SESSION_SECRET: ${SESSION_SECRET:-hermes-dev-secret-change-me}
       NODE_ENV: production
     ports:
-      - "3000:3000"
+      - "3002:3000"
 
 volumes:
   hermes-mysql-data:

@@ -28,6 +28,6 @@ RUN npm run build
 FROM base AS runner
 ENV NODE_ENV=production
 COPY --from=builder /app ./
-EXPOSE 3000
+EXPOSE 3002
 # Au démarrage : synchronise le schéma, seed si la base est vide, puis lance le serveur.
 CMD ["sh", "-c", "npx prisma db push --skip-generate && npx tsx prisma/seed-if-empty.ts && npm run start"]
