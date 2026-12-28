@@ -17,6 +17,21 @@ export interface QueueItemDTO {
   contactsToday: number;
 }
 
+/** Identité du client affichée dans le bandeau (accueil et Vue 360°). */
+export interface ClientProfileDTO {
+  initials: string;
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  clientId: string;
+  profile: string;
+  subscriptionDate: string;
+  type: string;
+  situation: string;
+  idDocument: string;
+}
+
 export interface ActiveCallDTO {
   id: string;
   clientId: string;
@@ -24,6 +39,7 @@ export interface ActiveCallDTO {
   initials: string;
   reason: string;
   startedAt: string;
+  client: ClientProfileDTO;
 }
 
 export interface ClientSummaryDTO {

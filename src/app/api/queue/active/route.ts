@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { serializeClientProfile } from "@/lib/clients";
 import type { ActiveCallDTO } from "@/types/api";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export async function GET() {
     initials: entry.client.initials,
     reason: entry.reason,
     startedAt: (entry.startedAt ?? entry.createdAt).toISOString(),
+    client: serializeClientProfile(entry.client),
   };
 
   return NextResponse.json(data);
