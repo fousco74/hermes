@@ -1,3 +1,5 @@
+import { MoreButton } from "@/components/ui/text-link";
+import { formatFcfa } from "@/lib/format";
 import { ArrowRightIcon } from "@/components/icons";
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -9,28 +11,23 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function MobileMoneyCard() {
+export default function MobileMoneyCard({ balance, onMore }: { balance: number; onMore?: () => void }) {
   return (
-    <section className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <section className="rounded-panel bg-card p-5 shadow-card">
       <div className="flex items-center justify-between">
-        <h2 className="text-[13px] font-bold text-ink">Transactions Mobile Money</h2>
-        <button
-          type="button"
-          className="text-xs text-brand underline underline-offset-2 hover:opacity-80"
-        >
-          Voir détails
-        </button>
+        <h2 className="text-caption font-bold text-ink">Transactions Mobile Money</h2>
+        {onMore ? <MoreButton onClick={onMore}>Voir détails</MoreButton> : null}
       </div>
 
-      <div className="mt-4 rounded-[10px] bg-[#baffea]/30 p-4">
-        <p className="text-xl font-bold text-ink">85 600 FCFA</p>
-        <p className="mt-1 text-[10px] text-muted-soft">Solde disponible</p>
+      <div className="mt-4 rounded-field bg-mint p-4">
+        <p className="text-xl font-bold text-ink">{formatFcfa(balance)}</p>
+        <p className="mt-1 text-micro text-muted-soft">Solde disponible</p>
       </div>
 
       <dl className="mt-5 space-y-4">
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-soft">Statut</span>
-          <span className="rounded-[5px] bg-[#a7dccc] px-2 py-0.5 text-xs text-[#036f4f]">
+          <span className="rounded-chip bg-success-soft px-2 py-0.5 text-xs text-success-strong">
             Actif
           </span>
         </div>
@@ -38,13 +35,14 @@ export default function MobileMoneyCard() {
         <Row label="Date" value="08.05.2026 à 10:45" />
       </dl>
 
-      <button
+      {onMore ? <button
         type="button"
+        onClick={onMore}
         className="mt-5 flex w-full items-center justify-between text-xs text-ink hover:text-brand"
       >
         Voir toutes les transactions
         <ArrowRightIcon className="h-4 w-4" />
-      </button>
+      </button> : null}
     </section>
   );
 }

@@ -35,7 +35,7 @@ export default function ProfileTabs() {
   const [active, setActive] = useState<TabId>("synthese");
 
   return (
-    <div className="rounded-[15px] bg-white px-3 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <div className="rounded-panel bg-card px-3 shadow-card">
       <div className="flex items-center gap-6 overflow-x-auto">
         {TABS.map((tab) => {
           const Icon = tab.icon;

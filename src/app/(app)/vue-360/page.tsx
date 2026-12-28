@@ -6,7 +6,7 @@ export default async function Vue360LandingPage() {
   await requireAccess("/vue-360");
   return (
     <div className="mx-auto max-w-2xl space-y-6 pt-10">
-      <section className="rounded-[15px] bg-white p-8 text-center shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+      <section className="rounded-panel bg-card p-8 text-center shadow-card">
         <h1 className="text-lg font-bold text-ink">Vue 360° Client</h1>
         <p className="mt-2 text-sm text-muted-soft">
           Recherche un client pour ouvrir sa fiche, ou prends un appel depuis la{" "}

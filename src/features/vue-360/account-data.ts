@@ -1,0 +1,75 @@
+/**
+ * Données de test des onglets de la Vue 360° que l'API ne fournit pas encore
+ * (détail de consommation, comptes Orange Money, Orange Bank et Orange Énergie).
+ */
+export interface AccountLine {
+  id: string;
+  label: string;
+  detail?: string;
+  /** Montant en FCFA ; négatif = débit. */
+  amount: number;
+}
+
+export const CONSUMPTION_LINES: AccountLine[] = [
+  { id: "forfait", label: "Forfait Mobile Pro (Oct. 2026)", amount: 15000 },
+  { id: "pass-5go", label: "Achat Pass Internet 5 Go (7 jours)", amount: 2500 },
+  { id: "pass-mix", label: "Pass MIX 500F", amount: 500 },
+  { id: "appel", label: "Appel National 2min", amount: 500 },
+];
+
+export interface AccountSheet {
+  balanceLabel: string;
+  /** Solde ; absent pour Orange Money, dont le solde vient de la fiche client. */
+  balance?: number;
+  fields: { label: string; value: string }[];
+  historyTitle: string;
+  history: AccountLine[];
+}
+
+export const ORANGE_MONEY: AccountSheet = {
+  balanceLabel: "Solde disponible",
+  fields: [
+    { label: "Type de compte", value: "Orange Money Premium" },
+    { label: "Plafond mensuel", value: "10 000 000 FCFA" },
+    { label: "Dernière transaction", value: "08.05.2026 à 10:45" },
+  ],
+  historyTitle: "Dernières transactions",
+  history: [
+    { id: "om1", label: "Recharge", detail: "08.05.2026 à 10:45", amount: 10000 },
+    { id: "om2", label: "Transfert vers 07 09 00 45 67", detail: "06.05.2026 à 18:02", amount: -25000 },
+    { id: "om3", label: "Paiement facture CIE", detail: "03.05.2026 à 09:17", amount: -18400 },
+    { id: "om4", label: "Dépôt en agence", detail: "30.04.2026 à 14:33", amount: 60000 },
+  ],
+};
+
+export const ORANGE_BANK: AccountSheet = {
+  balanceLabel: "Épargne disponible",
+  balance: 150000,
+  fields: [
+    { label: "Offre", value: "Tik Tak Épargne" },
+    { label: "Crédit en cours", value: "Aucun" },
+    { label: "Date d'ouverture", value: "14.02.2024" },
+  ],
+  historyTitle: "Dernières opérations",
+  history: [
+    { id: "ob1", label: "Versement épargne", detail: "02.05.2026", amount: 20000 },
+    { id: "ob2", label: "Intérêts trimestriels", detail: "31.03.2026", amount: 1250 },
+    { id: "ob3", label: "Remboursement crédit Tik Tak", detail: "15.03.2026", amount: -35000 },
+  ],
+};
+
+export const ORANGE_ENERGIE: AccountSheet = {
+  balanceLabel: "Reste à payer sur le kit",
+  balance: 42000,
+  fields: [
+    { label: "Équipement", value: "Kit solaire 50 W" },
+    { label: "Échéance", value: "Mensuelle, le 05" },
+    { label: "Date d'installation", value: "05.09.2025" },
+  ],
+  historyTitle: "Derniers paiements",
+  history: [
+    { id: "oe1", label: "Mensualité mai 2026", detail: "05.05.2026", amount: 6000 },
+    { id: "oe2", label: "Mensualité avril 2026", detail: "05.04.2026", amount: 6000 },
+    { id: "oe3", label: "Mensualité mars 2026", detail: "06.03.2026", amount: 6000 },
+  ],
+};

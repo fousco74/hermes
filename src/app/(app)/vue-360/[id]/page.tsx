@@ -2,14 +2,12 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAccess } from "@/lib/auth";
 import { formatDateFr, formatTimeFr, relativeFr } from "@/lib/format";
-import ClientHeader from "@/features/vue-360/components/client-header";
+import { serializeClientProfile } from "@/lib/clients";
+import { canAccess } from "@/lib/roles";
 import ProfileWorkspace from "@/features/vue-360/components/profile-workspace";
-import CallPanel from "@/features/vue-360/components/call-panel";
-import ActionsPanelLive from "@/features/vue-360/components/actions-panel-live";
-import NotesCardLive from "@/features/vue-360/components/notes-card-live";
 import type {
   ActiveService,
-  ClientProfile,
+  ClientCase,
   ConsumptionSlice,
   Interaction,
   InteractionChannel,
@@ -30,7 +28,7 @@ export default async function Vue360ClientPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireAccess("/vue-360");
+  const session = await requireAccess("/vue-360");
   const { id } = await params;
 
   const client = await prisma.client.findUnique({
@@ -46,19 +44,7 @@ export default async function Vue360ClientPage({
 
   if (!client) notFound();
 
-  const profile: ClientProfile = {
-    initials: client.initials,
-    name: `${client.firstName} ${client.lastName}`,
-    phone: client.phone,
-    email: client.email,
-    address: client.address,
-    clientId: client.clientCode,
-    profile: client.profile,
-    subscriptionDate: formatDateFr(client.subscribedAt),
-    type: client.type,
-    situation: client.status === "ACTIF" ? "Actif" : "Inactif",
-    idDocument: client.idDocument,
-  };
+  const profile = serializeClientProfile(client);
 
   const services: ActiveService[] = client.services.map((s) => ({
     id: s.id,
@@ -87,8 +73,7 @@ export default async function Vue360ClientPage({
   const resolvedSource = client.reclamations.filter(
     (r) => r.status === "RESOLUTION" || r.status === "CLOTURE",
   );
-  const list = resolvedSource.length ? resolvedSource : client.reclamations;
-  const resolved: ResolvedComplaint[] = list.slice(0, 4).map((r) => ({
+  const resolved: ResolvedComplaint[] = resolvedSource.slice(0, 4).map((r) => ({
     id: r.id,
     reference: r.reference,
     subject: r.subject,
@@ -96,25 +81,28 @@ export default async function Vue360ClientPage({
     sla: `${r.slaPercent}%`,
   }));
 
-  return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_419px]">
-      <div className="space-y-6">
-        <ClientHeader client={profile} />
-        <ProfileWorkspace
-          clientId={client.id}
-          client={profile}
-          services={services}
-          interactions={interactions}
-          consumption={consumption}
-          resolved={resolved}
-        />
-      </div>
+  const cases: ClientCase[] = client.reclamations.map((r) => ({
+    id: r.id,
+    reference: r.reference,
+    subject: r.subject,
+    createdAt: `Créé le ${formatDateFr(r.createdAt)} | ${relativeFr(r.createdAt)}`,
+    status: r.status,
+    slaPercent: r.slaPercent,
+  }));
 
-      <aside className="space-y-6">
-        <CallPanel initials={profile.initials} clientId={client.id} />
-        <ActionsPanelLive />
-        <NotesCardLive clientId={client.id} />
-      </aside>
-    </div>
+  return (
+    <ProfileWorkspace
+      key={client.id}
+      clientId={client.id}
+      client={profile}
+      services={services}
+      interactions={interactions}
+      consumption={consumption}
+      resolved={resolved}
+      cases={cases}
+      mobileMoneyBalance={client.mobileMoneyBalance}
+      canTakeCalls={canAccess(session.role, "/fil-attente")}
+      canChat={canAccess(session.role, "/chat")}
+    />
   );
 }

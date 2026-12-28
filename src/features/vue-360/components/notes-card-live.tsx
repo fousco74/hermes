@@ -38,7 +38,7 @@ export default function NotesCardLive({ clientId }: { clientId: string }) {
   };
 
   return (
-    <section className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <section className="rounded-panel bg-card p-5 shadow-card">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold text-ink">Notes</h2>
         <button
@@ -58,13 +58,13 @@ export default function NotesCardLive({ clientId }: { clientId: string }) {
             rows={3}
             autoFocus
             placeholder="Écrire une note…"
-            className="w-full rounded-[10px] border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+            className="w-full rounded-field border border-black/10 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
           />
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={create.isPending}
-              className="rounded-[8px] bg-linear-to-r from-brand to-brand-light px-4 py-1.5 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="rounded-field bg-gradient-brand px-4 py-1.5 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {create.isPending ? "…" : "Enregistrer"}
             </button>
@@ -79,10 +79,10 @@ export default function NotesCardLive({ clientId }: { clientId: string }) {
         {notes.map((note) => (
           <div
             key={note.id}
-            className="rounded-[15px] bg-[#f9fafb] p-4 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]"
+            className="rounded-panel bg-row p-4 shadow-card"
           >
             <p className="text-sm text-muted">{note.content}</p>
-            <p className="mt-3 text-right text-[11px] text-muted">{note.author}</p>
+            <p className="mt-3 text-right text-mini text-muted">{note.author}</p>
           </div>
         ))}
       </div>

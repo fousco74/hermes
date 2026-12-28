@@ -1,39 +1,29 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { ActionTile } from "@/components/ui/action-tile";
 import { toast } from "@/stores/toast-store";
 import { useProfileTabStore } from "@/stores/profile-tab-store";
 import { QUICK_ACTIONS } from "../data";
 
-export default function ActionsPanelLive() {
-  const setTab = useProfileTabStore((s) => s.setTab);
+/** Actions de l'agent, posées sur le panneau d'appel. */
+export default function ActionsPanelLive({ canChat }: { canChat: boolean }) {
+  const router = useRouter();
+  const setView = useProfileTabStore((s) => s.setView);
+
+  const run = (id: string, label: string) => {
+    if (id === "complaint") setView("cases");
+    else if (id === "chat" && canChat) router.push("/chat");
+    else toast.info(`${label} — action simulée`);
+  };
 
   return (
-    <section className="rounded-[25px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
-      <h2 className="text-sm font-bold text-ink">Actions</h2>
-
-      <div className="mt-4 grid grid-cols-3 gap-4">
-        {QUICK_ACTIONS.map((action) => {
-          const Icon = action.icon;
-          const handle = () => {
-            if (action.id === "complaint") {
-              setTab("reclamations");
-              toast.info("Onglet Réclamations ouvert");
-              return;
-            }
-            toast.info(`${action.label} — action simulée`);
-          };
-          return (
-            <button
-              key={action.id}
-              type="button"
-              onClick={handle}
-              className="flex flex-col items-center justify-center gap-2 rounded-[15px] bg-white py-4 shadow-[0_0_8px_0_rgba(160,160,160,0.56)] transition-colors hover:bg-brand-soft"
-            >
-              <Icon className="h-[30px] w-[30px] text-brand" />
-              <span className="text-center text-sm text-brand">{action.label}</span>
-            </button>
-          );
-        })}
+    <section className="-mx-1.5 -mb-1.5 mt-4 rounded-panel bg-card p-3 pt-3.5">
+      <h2 className="px-1 text-sm font-bold text-ink">Actions</h2>
+      <div className="mt-3 grid grid-cols-3 gap-2.5">
+        {QUICK_ACTIONS.map((a) => (
+          <ActionTile key={a.id} label={a.label} icon={a.icon} onClick={() => run(a.id, a.label)} />
+        ))}
       </div>
     </section>
   );

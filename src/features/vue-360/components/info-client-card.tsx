@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { toast } from "@/stores/toast-store";
 import type { ClientProfile } from "../types";
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -11,15 +13,12 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export default function InfoClientCard({ client }: { client: ClientProfile }) {
   return (
-    <section className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <section className="rounded-panel bg-card p-5 shadow-card">
       <div className="flex items-center justify-between">
-        <h2 className="text-[13px] font-bold text-ink">Informations Client</h2>
-        <button
-          type="button"
-          className="rounded-[5px] px-3 py-1 text-xs text-brand shadow-[0_0_2px_0_rgba(0,0,0,0.25)] transition-colors hover:bg-brand-soft"
-        >
+        <h2 className="text-caption font-bold text-ink">Informations Client</h2>
+        <Button variant="light" size="sm" onClick={() => toast.info("La modification de la fiche client n\'est pas encore disponible")}>
           Modifier
-        </button>
+        </Button>
       </div>
 
       <dl className="mt-5 space-y-4">
@@ -27,15 +26,10 @@ export default function InfoClientCard({ client }: { client: ClientProfile }) {
         <Row label="Situation" value={client.situation} />
         <Row label="Adresse" value={client.address} />
         <Row label="Email" value={client.email} />
+        <Row label="ID client" value={client.clientId} />
         <Row label="Pièce d'identité" value={client.idDocument} />
       </dl>
 
-      <button
-        type="button"
-        className="mt-4 text-xs text-brand hover:opacity-80"
-      >
-        Voir plus
-      </button>
     </section>
   );
 }

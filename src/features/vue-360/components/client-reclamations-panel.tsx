@@ -2,19 +2,11 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { cn } from "@/lib/utils";
+import { CaseStatusBadge } from "@/features/reclamations/components/case-status";
 import { getJSON, sendJSON } from "@/lib/api";
 import { toast } from "@/stores/toast-store";
 import { STATUS_LABELS, STATUS_ORDER } from "@/lib/reclamations";
 import type { ReclamationDTO, ReclamationStatus } from "@/types/api";
-
-const STATUS_BADGE: Record<ReclamationStatus, string> = {
-  NOUVEAU: "bg-[#d1e3fb] text-[#0a51af]",
-  EN_ANALYSE: "bg-[#fff3d1] text-[#9a6b00]",
-  INTERVENTION: "bg-[#ffe0e0] text-[#c01616]",
-  RESOLUTION: "bg-[#d6f7e4] text-[#08813a]",
-  CLOTURE: "bg-[#e6e6e6] text-[#525252]",
-};
 
 export default function ClientReclamationsPanel({ clientId }: { clientId: string }) {
   const queryClient = useQueryClient();
@@ -79,26 +71,26 @@ export default function ClientReclamationsPanel({ clientId }: { clientId: string
   };
 
   return (
-    <section className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <section className="rounded-panel bg-card p-5 shadow-card">
       <h2 className="text-sm font-bold text-ink">Réclamations du client</h2>
 
-      <form onSubmit={submit} className="mt-4 grid gap-3 rounded-[12px] bg-[#f9fafb] p-4 sm:grid-cols-[1fr_1fr_auto]">
+      <form onSubmit={submit} className="mt-4 grid gap-3 rounded-row bg-row p-4 sm:grid-cols-[1fr_1fr_auto]">
         <input
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="Sujet de la réclamation"
-          className="rounded-[10px] border border-black/10 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+          className="rounded-field border border-black/10 bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brand"
         />
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Description (optionnel)"
-          className="rounded-[10px] border border-black/10 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+          className="rounded-field border border-black/10 bg-card px-3 py-2 text-sm text-ink outline-none focus:border-brand"
         />
         <button
           type="submit"
           disabled={create.isPending}
-          className="rounded-[10px] bg-linear-to-r from-brand to-brand-light px-4 py-2 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="rounded-field bg-gradient-brand px-4 py-2 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {create.isPending ? "…" : "Créer"}
         </button>
@@ -113,29 +105,22 @@ export default function ClientReclamationsPanel({ clientId }: { clientId: string
         {items.map((r) => (
           <article
             key={r.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-black/5 p-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-row border border-black/5 p-3"
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-xs font-bold text-ink">{r.reference}</p>
-                <span
-                  className={cn(
-                    "rounded-[5px] px-2 py-0.5 text-[10px]",
-                    STATUS_BADGE[r.status],
-                  )}
-                >
-                  {STATUS_LABELS[r.status]}
-                </span>
+                <CaseStatusBadge status={r.status} />
               </div>
               <p className="mt-1 truncate text-xs text-muted">{r.subject}</p>
-              <p className="mt-0.5 text-[10px] text-muted-soft">{r.createdAtLabel}</p>
+              <p className="mt-0.5 text-micro text-muted-soft">{r.createdAtLabel}</p>
             </div>
 
             <select
               value={r.status}
               onChange={(e) => move.mutate({ id: r.id, status: e.target.value as ReclamationStatus })}
               aria-label="Changer le statut"
-              className="rounded-[8px] border border-black/10 bg-white px-2 py-1.5 text-xs text-ink outline-none"
+              className="rounded-field border border-black/10 bg-card px-2 py-1.5 text-xs text-ink outline-none"
             >
               {STATUS_ORDER.map((s) => (
                 <option key={s} value={s}>

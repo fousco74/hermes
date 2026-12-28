@@ -1,20 +1,9 @@
 import type { ComponentType, SVGProps } from "react";
+import type { ClientProfileDTO, ReclamationStatus } from "@/types/api";
 
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
-export interface ClientProfile {
-  initials: string;
-  name: string;
-  phone: string;
-  email: string;
-  address: string;
-  clientId: string;
-  profile: string;
-  subscriptionDate: string;
-  type: string;
-  situation: string;
-  idDocument: string;
-}
+export type ClientProfile = ClientProfileDTO;
 
 export interface ActiveService {
   id: string;
@@ -40,6 +29,16 @@ export interface ResolvedComplaint {
   subject: string;
   createdAt: string;
   sla: string;
+}
+
+/** Case du client, tel qu'affiché dans l'onglet Mobile & Internet. */
+export interface ClientCase {
+  id: string;
+  reference: string;
+  subject: string;
+  createdAt: string;
+  status: ReclamationStatus;
+  slaPercent: number;
 }
 
 export interface ConsumptionSlice {
