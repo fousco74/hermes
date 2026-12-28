@@ -1,32 +1,32 @@
 import { requireAccess } from "@/lib/auth";
-import AccueilStats from "@/features/accueil/components/accueil-stats";
-import QueueTableLive from "@/features/accueil/components/queue-table-live";
-import ComplaintsPanelLive from "@/features/accueil/components/complaints-panel-live";
-import QuickActionsLive from "@/features/accueil/components/quick-actions-live";
-import ActiveCallWidget from "@/features/accueil/components/active-call-widget";
-import ClientSearch from "@/components/shared/client-search";
+import { canAccess } from "@/lib/roles";
+import PageActions from "@/components/layout/page-actions";
+import CallBar from "@/features/appel/components/call-bar";
+import AdvisorPanel from "@/features/conseiller-ai/advisor-panel";
+import { ACCUEIL_ADVISOR } from "@/features/conseiller-ai/data";
+import CurrentClientBanner from "@/features/accueil/components/current-client-banner";
+import KpiPanel from "@/features/accueil/components/kpi-panel";
+import QueuePanelLive from "@/features/accueil/components/queue-panel-live";
 
 export default async function AccueilPage() {
-  await requireAccess("/");
+  const session = await requireAccess("/");
+  const canTakeCalls = canAccess(session.role, "/fil-attente");
+
   return (
-    <div className="space-y-6">
-      <section className="rounded-[15px] bg-white p-4 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
-        <h2 className="mb-3 text-sm font-bold text-ink">Recherche client</h2>
-        <ClientSearch />
-      </section>
+    <div className="space-y-5">
+      <PageActions orderLabel="Prise de commande" canTakeCalls={canTakeCalls} />
+      <CurrentClientBanner />
 
-      <AccueilStats />
-
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_344px]">
-        <QueueTableLive />
-
-        <div className="space-y-6">
-          <ComplaintsPanelLive />
-          <QuickActionsLive />
+      <div className="grid grid-cols-1 gap-2.5 2xl:grid-cols-[minmax(0,582fr)_minmax(0,771fr)]">
+        <QueuePanelLive canTake={canTakeCalls} />
+        <div className="flex min-w-0 flex-col gap-3.75">
+          {canTakeCalls ? <CallBar /> : null}
+          <div className="grid flex-1 grid-cols-1 gap-3.75 xl:grid-cols-[minmax(0,498fr)_minmax(0,258fr)]">
+            <AdvisorPanel script={ACCUEIL_ADVISOR} className="min-h-103.5 xl:max-h-160" />
+            <KpiPanel />
+          </div>
         </div>
       </div>
-
-      <ActiveCallWidget />
     </div>
   );
 }

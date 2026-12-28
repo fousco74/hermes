@@ -1,25 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChatFillIcon, PhoneIcon, RefreshIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Pagination, usePagination } from "@/components/ui/pagination";
+import { Card } from "@/components/ui/panel";
+import NextClientButton from "@/features/appel/components/next-client-button";
 import { cn } from "@/lib/utils";
-import { getJSON, sendJSON } from "@/lib/api";
-import { toast } from "@/stores/toast-store";
-import {
-  ChatFillIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  DotsIcon,
-  PhoneIcon,
-  RefreshIcon,
-} from "@/components/icons";
-import type { QueueItemDTO } from "@/types/api";
+import { REPEAT_THRESHOLD, useQueue, useTakeQueueEntry } from "../hooks/use-queue";
+import { QueueRowMenu } from "./queue-panel-live";
 
 type Tab = "tout" | "appel" | "chat";
 
-/** Seuil d'alerte : client ayant contacté plus d'une fois dans la journée. */
-const REPEAT_THRESHOLD = 2;
+const PAGE_SIZE = 7;
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "tout", label: "Tout" },
@@ -31,79 +24,39 @@ function ChannelCell({ channel }: { channel: "appel" | "chat" }) {
   const Icon = channel === "appel" ? PhoneIcon : ChatFillIcon;
   return (
     <span className="inline-flex items-center gap-1.5 text-muted">
-      <Icon className="h-[15px] w-[15px] text-[#0a51af]" />
+      <Icon className="h-[15px] w-[15px] text-info" />
       {channel === "appel" ? "Appel" : "Chat"}
     </span>
   );
 }
 
 export default function QueueTableLive() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("tout");
-
-  const {
-    data: entries = [],
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useQuery({
-    queryKey: ["queue"],
-    queryFn: () => getJSON<QueueItemDTO[]>("/api/queue"),
-  });
-
-  const take = useMutation({
-    mutationFn: (entry: QueueItemDTO) =>
-      sendJSON<{ clientId: string }>(`/api/queue/${entry.id}`, "PATCH"),
-    onSuccess: (res, entry) => {
-      toast.success(`Prise en charge de ${entry.name}`);
-      queryClient.invalidateQueries({ queryKey: ["queue"] });
-      queryClient.invalidateQueries({ queryKey: ["stats"] });
-      router.push(`/vue-360/${res.clientId}`);
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
+  const { data: entries = [], isLoading, isError, error, refetch, isFetching } = useQueue();
+  const take = useTakeQueueEntry();
 
   const visible = useMemo(
     () => (tab === "tout" ? entries : entries.filter((e) => e.channel === tab)),
     [entries, tab],
   );
+  const { page, pageCount, setPage, pageItems } = usePagination(visible, PAGE_SIZE);
 
   return (
-    <section className="flex flex-col rounded-[15px] bg-white p-6 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <Card className="flex min-w-0 flex-col p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <h2 className="text-sm font-bold text-ink">{"File d'attente"}</h2>
-          <span className="grid h-[25px] min-w-[35px] place-items-center rounded-[5px] bg-brand-soft px-2 text-xs font-bold text-brand shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+          <span className="grid h-[25px] min-w-[35px] place-items-center rounded-chip bg-brand-soft px-2 text-xs font-bold text-brand shadow-card">
             {entries.length}
           </span>
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              refetch();
-              toast.info("File actualisée");
-            }}
-            className="inline-flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-[13px] text-muted shadow-[0_0_2px_0_rgba(0,0,0,0.25)] transition-colors hover:bg-black/[0.03]"
-          >
-            <RefreshIcon className={cn("h-5 w-5", isFetching && "animate-spin")} />
+          <Button variant="light" onClick={() => refetch()}>
+            <RefreshIcon className={cn("size-4.5", isFetching && "animate-spin")} />
             Actualiser
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const next = visible[0];
-              if (next) take.mutate(next);
-            }}
-            disabled={visible.length === 0 || take.isPending}
-            className="rounded-[7px] bg-linear-to-r from-brand to-brand-light px-4 py-1.5 text-[13px] text-white transition-opacity hover:opacity-90 disabled:opacity-40"
-          >
-            Client Suivant
-          </button>
+          </Button>
+          <NextClientButton size="md" icon={false} className="min-w-31" />
         </div>
       </div>
 
@@ -125,7 +78,7 @@ export default function QueueTableLive() {
         ))}
       </div>
 
-      <div className="mt-2 flex-1 overflow-x-auto">
+      <div className="mt-2 flex-1 overflow-x-auto xl:overflow-visible">
         <table className="w-full border-collapse">
           <thead>
             <tr className="text-left text-sm font-bold text-ink">
@@ -138,7 +91,7 @@ export default function QueueTableLive() {
             </tr>
           </thead>
           <tbody>
-            {visible.map((entry) => {
+            {pageItems.map((entry) => {
               const isRepeat = entry.contactsToday >= REPEAT_THRESHOLD;
               return (
               <tr key={entry.id} className="border-b border-black/5 last:border-b-0">
@@ -147,8 +100,8 @@ export default function QueueTableLive() {
                   <div className="flex items-center gap-1.5">
                     <p
                       className={cn(
-                        "text-xs font-bold text-ink",
-                        isRepeat && "animate-pulse text-danger",
+                        "text-xs font-bold",
+                        isRepeat ? "text-danger" : "text-ink",
                       )}
                     >
                       {entry.phone}
@@ -156,7 +109,7 @@ export default function QueueTableLive() {
                     {isRepeat ? (
                       <span
                         title={`Ce client a contacté ${entry.contactsToday} fois aujourd'hui`}
-                        className="inline-flex animate-pulse items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-[10px] font-bold text-danger"
+                        className="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-micro font-bold text-danger"
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-danger" />
                         Rappel · {entry.contactsToday}×
@@ -172,21 +125,10 @@ export default function QueueTableLive() {
                 <td className="py-3 text-xs text-muted">{entry.reason}</td>
                 <td className="py-3">
                   <div className="flex items-center justify-end gap-2 pr-2">
-                    <button
-                      type="button"
-                      onClick={() => take.mutate(entry)}
-                      disabled={take.isPending}
-                      className="rounded-[5px] px-3 py-1.5 text-[13px] text-muted shadow-[0_0_2px_0_rgba(0,0,0,0.25)] transition-colors hover:bg-black/[0.03] disabled:opacity-40"
-                    >
+                    <Button variant="light" size="sm" onClick={() => take.mutate(entry)} disabled={take.isPending}>
                       Prendre en charge
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Plus d'actions"
-                      className="grid h-7 w-7 place-items-center rounded text-ink hover:bg-black/[0.04]"
-                    >
-                      <DotsIcon className="h-5 w-5" />
-                    </button>
+                    </Button>
+                    <QueueRowMenu entry={entry} />
                   </div>
                 </td>
               </tr>
@@ -218,28 +160,7 @@ export default function QueueTableLive() {
         </table>
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2">
-        <button
-          type="button"
-          aria-label="Page précédente"
-          className="grid h-[25px] w-[25px] place-items-center rounded-[5px] text-ink shadow-[0_0_2px_0_rgba(0,0,0,0.25)] transition-colors hover:bg-black/[0.03]"
-        >
-          <ChevronLeftIcon className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          className="grid h-[25px] w-[25px] place-items-center rounded-[5px] bg-brand-light text-[13px] text-white"
-        >
-          1
-        </button>
-        <button
-          type="button"
-          aria-label="Page suivante"
-          className="grid h-[25px] w-[25px] place-items-center rounded-[5px] text-ink shadow-[0_0_2px_0_rgba(0,0,0,0.25)] transition-colors hover:bg-black/[0.03]"
-        >
-          <ChevronRightIcon className="h-5 w-5" />
-        </button>
-      </div>
-    </section>
+      <Pagination page={page} pageCount={pageCount} onChange={setPage} className="mt-4 justify-end" />
+    </Card>
   );
 }

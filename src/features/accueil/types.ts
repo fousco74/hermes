@@ -4,6 +4,7 @@ export type Channel = "appel" | "chat";
 
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
+/** Carte de statistique (utilisée par le board des cases). */
 export interface StatCardData {
   id: string;
   label: string;
@@ -18,28 +19,4 @@ export interface StatCardData {
   iconClass: string;
   /** Classe Tailwind de fond de la pastille d'icône. */
   iconBgClass: string;
-}
-
-export interface QueueEntry {
-  id: string;
-  position: number;
-  phone: string;
-  name: string;
-  channel: Channel;
-  waitTime: string;
-  reason: string;
-}
-
-export interface Complaint {
-  id: string;
-  reference: string;
-  subject: string;
-  createdAt: string;
-  sla: string;
-}
-
-export interface QuickAction {
-  id: string;
-  label: string;
-  icon: IconComponent;
 }

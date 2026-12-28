@@ -1,13 +1,19 @@
 import { requireAccess } from "@/lib/auth";
+import CallWidget from "@/features/appel/components/call-widget";
 import QueueStats from "@/features/fil-attente/queue-stats";
+import QueueSidePanel from "@/features/fil-attente/queue-side-panel";
 import QueueTableLive from "@/features/accueil/components/queue-table-live";
 
 export default async function FilAttentePage() {
   await requireAccess("/fil-attente");
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <QueueStats />
-      <QueueTableLive />
+      <div className="grid grid-cols-1 items-start gap-3.5 xl:grid-cols-[minmax(0,1fr)_344px]">
+        <QueueTableLive />
+        <QueueSidePanel />
+      </div>
+      <CallWidget />
     </div>
   );
 }
