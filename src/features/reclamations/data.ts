@@ -148,3 +148,21 @@ export const COMPLAINT_ACTIONS: ComplaintAction[] = [
   { id: "hold", label: "Mettre en attente", icon: PauseSquareIcon },
   { id: "intervention", label: "Intervention", icon: InterventionIcon },
 ];
+
+/** Indicateurs de test que l'API ne fournit pas encore. */
+export const CASES_TEST = {
+  openedDelta: "Ce mois-ci (+10)",
+  slaHours: 36,
+  slaDelta: "-1H vs hier",
+  inProgressDelta: "depuis hier",
+  resolvedDelta: "Ce mois-ci (+22)",
+  satisfied: 201,
+  satisfiedDelta: "Ce mois-ci (+37)",
+  insight: "Hausse de +38 % des cases liés à l'instabilité Fibre sur la zone Cocody depuis 09h00.",
+};
+
+/** Équipe d'intervention de test, affichée avec « Voir tout ». */
+export const TEAM_TEST = [
+  { name: "David Grasso", role: "Technicien réseau" },
+  { name: "Kadi Koné", role: "Conseiller" },
+];

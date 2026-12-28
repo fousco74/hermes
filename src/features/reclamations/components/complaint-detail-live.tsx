@@ -1,186 +1,151 @@
 "use client";
 
-import { useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { cn } from "@/lib/utils";
-import { getJSON, sendJSON } from "@/lib/api";
-import { toast } from "@/stores/toast-store";
-import { STATUS_LABELS } from "@/lib/reclamations";
-import { useReclamationStore } from "@/stores/reclamation-store";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CloseSquareIcon,
+  ConnectIcon,
   InterventionIcon,
   PauseSquareIcon,
+  ProfileSearchIcon,
   RelaunchIcon,
 } from "@/components/icons";
+import { ActionTile } from "@/components/ui/action-tile";
+import { Avatar } from "@/components/ui/avatar";
+import { Gauge } from "@/components/ui/gauge";
+import { Card } from "@/components/ui/panel";
+import { MoreButton } from "@/components/ui/text-link";
+import { toast } from "@/stores/toast-store";
+import type { ReclamationDTO } from "@/types/api";
+import { TEAM_TEST } from "../data";
+import { useMoveCase } from "../hooks/use-cases";
 import type { IconComponent } from "../types";
-import type { ReclamationDTO, ReclamationStatus } from "@/types/api";
+import { CaseStatusBadge, slaTone } from "./case-status";
 
-const STATUS_BADGE: Record<ReclamationStatus, string> = {
-  NOUVEAU: "bg-[#d1e3fb] text-[#0a51af]",
-  EN_ANALYSE: "bg-[#fff3d1] text-[#9a6b00]",
-  INTERVENTION: "bg-[#d1e3fb] text-[#0a51af]",
-  RESOLUTION: "bg-[#d6f7e4] text-[#08813a]",
-  CLOTURE: "bg-[#e6e6e6] text-[#525252]",
-};
-
-export default function ComplaintDetailLive() {
-  const queryClient = useQueryClient();
-  const selectedId = useReclamationStore((s) => s.selectedId);
-
-  const { data: items = [] } = useQuery({
-    queryKey: ["reclamations"],
-    queryFn: () => getJSON<ReclamationDTO[]>("/api/reclamations"),
-  });
-
-  const selected = useMemo(
-    () =>
-      items.find((r) => r.id === selectedId) ??
-      items.find((r) => r.status === "INTERVENTION") ??
-      items[0],
-    [items, selectedId],
+function Member({ name, role }: { name: string; role: string }) {
+  return (
+    <li className="flex items-center gap-2.5">
+      <Avatar name={name} className="size-8.75" />
+      <span className="text-micro leading-3.5 text-ink">
+        <span className="block font-bold">{name}</span>
+        {role}
+      </span>
+    </li>
   );
+}
 
-  const move = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: ReclamationStatus }) =>
-      sendJSON<ReclamationDTO>(`/api/reclamations/${id}`, "PATCH", { status }),
-    onSuccess: (updated) => {
-      toast.success(`${updated.reference} → ${STATUS_LABELS[updated.status]}`);
-      queryClient.invalidateQueries({ queryKey: ["reclamations"] });
-      queryClient.invalidateQueries({ queryKey: ["stats"] });
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
+/** Détail du case sélectionné et actions rapides. */
+export default function ComplaintDetailLive({
+  selected,
+  showActions,
+}: {
+  selected: ReclamationDTO | undefined;
+  /** Actions rapides sous le détail (vue Kanban). */
+  showActions: boolean;
+}) {
+  const router = useRouter();
+  const move = useMoveCase();
+  const [teamOpen, setTeamOpen] = useState(false);
 
   if (!selected) {
-    return (
-      <section className="rounded-[15px] bg-white p-5 text-sm text-muted-soft shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
-        Sélectionne une réclamation dans le board pour voir son détail.
-      </section>
-    );
+    return <Card className="p-5 text-sm text-muted-soft">Sélectionnez un case pour voir son détail.</Card>;
   }
 
-  const actions: { id: string; label: string; icon: IconComponent; run: () => void }[] = [
+  const actions: { label: string; icon: IconComponent; run: () => void; disabled?: boolean }[] = [
+    { label: "Interaction", icon: ConnectIcon, run: () => router.push(`/vue-360/${selected.clientId}`) },
+    { label: "Relancer", icon: RelaunchIcon, run: () => toast.info(`Relance de ${selected.clientName} — action simulée`) },
+    { label: "N° spécifique", icon: ProfileSearchIcon, run: () => toast.info("N° spécifique — action simulée") },
+    { label: "Mettre en attente", icon: PauseSquareIcon, run: () => toast.info("Mise en attente — action simulée") },
     {
-      id: "relaunch",
-      label: "Relancer",
-      icon: RelaunchIcon,
-      run: () => toast.info(`Relance envoyée à ${selected.clientName}`),
-    },
-    {
-      id: "close",
-      label: "Clôturer",
-      icon: CloseSquareIcon,
-      run: () => move.mutate({ id: selected.id, status: "CLOTURE" }),
-    },
-    {
-      id: "hold",
-      label: "Mettre en attente",
-      icon: PauseSquareIcon,
-      run: () => toast.info(`${selected.reference} mise en attente`),
-    },
-    {
-      id: "intervention",
       label: "Intervention",
       icon: InterventionIcon,
+      disabled: selected.status === "INTERVENTION",
       run: () => move.mutate({ id: selected.id, status: "INTERVENTION" }),
+    },
+    {
+      label: "Clôturer",
+      icon: CloseSquareIcon,
+      disabled: selected.status === "CLOTURE",
+      run: () => move.mutate({ id: selected.id, status: "CLOTURE" }),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+    <div className="min-w-0 space-y-2.5">
+      <Card aria-label={`Détail du case ${selected.reference}`} className="px-5.5 pb-5 pt-4.5">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-sm font-bold text-ink">{selected.reference}</h2>
-          <span
-            className={cn(
-              "shrink-0 rounded-[5px] px-3 py-1 text-xs shadow-[0_0_2px_0_rgba(0,0,0,0.25)]",
-              STATUS_BADGE[selected.status],
-            )}
-          >
-            {STATUS_LABELS[selected.status]}
+          <CaseStatusBadge status={selected.status} />
+        </div>
+        <p className="mt-1.5 text-xs text-ink">{selected.subject}</p>
+        <p className="mt-2 text-micro text-muted-soft">
+          {selected.createdAtLabel}
+          <span className="block pl-1.5">• {selected.channel}</span>
+        </p>
+
+        <div className="mt-3.5 flex justify-between text-xs text-muted-soft">
+          <span>SLA</span>
+          <span>{selected.slaPercent}%</span>
+        </div>
+        <Gauge
+          value={selected.slaPercent}
+          tone={slaTone(selected.status, selected.slaPercent)}
+          label="SLA restant"
+          className="mt-1.5 h-1.75 w-full"
+        />
+        {selected.slaRemaining ? <p className="mt-2 text-xs text-danger">{selected.slaRemaining}</p> : null}
+
+        <section aria-label="Client" className="mt-5 flex items-start gap-2.5 rounded-panel p-3.5 shadow-card">
+          <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-lg text-white">
+            {selected.clientInitials}
           </span>
-        </div>
-
-        <p className="mt-2 text-xs text-ink">{selected.subject}</p>
-        <p className="mt-2 text-[10px] text-muted-soft">{selected.createdAtLabel}</p>
-        <ul className="ml-4 list-disc text-[10px] text-muted-soft">
-          <li>{selected.channel}</li>
-        </ul>
-
-        <div className="mt-4">
-          <div className="flex items-center justify-between text-xs text-muted-soft">
-            <span>SLA</span>
-            <span>{selected.slaPercent}%</span>
-          </div>
-          <div className="mt-2 h-[7px] w-full overflow-hidden rounded-[5px] bg-[#edeef2]">
-            <div
-              className="h-full rounded-[5px] bg-[#22b278]"
-              style={{ width: `${selected.slaPercent}%` }}
-            />
-          </div>
-          {selected.slaRemaining ? (
-            <p className="mt-2 text-xs text-danger">{selected.slaRemaining}</p>
-          ) : null}
-        </div>
-
-        <div className="mt-4 rounded-[15px] p-4 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
-          <div className="flex items-start gap-3">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-xl text-white">
-              {selected.clientInitials}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-bold text-ink-soft">{selected.clientName}</p>
-              <p className="text-[10px] text-ink">{selected.clientPhone}</p>
-              <p className="truncate text-[10px] text-ink">{selected.clientEmail}</p>
-              <p className="text-[10px] text-ink">{selected.clientAddress}</p>
+          <div className="min-w-0 flex-1 text-micro text-ink">
+            <div className="flex justify-between gap-2">
+              <p className="truncate text-caption font-bold text-ink-soft">{selected.clientName}</p>
+              <Link href={`/vue-360/${selected.clientId}`} className="shrink-0 text-brand underline underline-offset-2">
+                Voir tout
+              </Link>
             </div>
+            <p>{selected.clientPhone}</p>
+            <p className="truncate">{selected.clientEmail}</p>
+            <p>{selected.clientAddress}</p>
           </div>
-        </div>
+        </section>
 
         {selected.description ? (
-          <div className="mt-5">
-            <h3 className="text-xs font-bold text-ink">Description</h3>
-            <p className="mt-2 text-xs text-ink">{selected.description}</p>
-          </div>
+          <section className="mt-5 text-xs text-ink">
+            <h3 className="font-bold">Description</h3>
+            <p className="mt-2 whitespace-pre-line leading-4.25">{selected.description}</p>
+          </section>
         ) : null}
 
-        <div className="mt-5 rounded-[15px] p-4 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
-          <h3 className="text-[13px] font-bold text-ink-soft">Equipe assignée</h3>
-          <div className="mt-3 flex items-center gap-3">
-            <span className="grid h-[35px] w-[35px] shrink-0 place-items-center rounded-full bg-brand text-[11px] text-white">
-              DG
-            </span>
-            <div>
-              <p className="text-[10px] font-bold text-ink">
-                {selected.assigneeName ?? "Non assignée"}
-              </p>
-              <p className="text-[10px] text-ink">{selected.assigneeRole ?? "—"}</p>
-            </div>
+        <section className="mt-5 rounded-panel px-4.5 py-3 shadow-card">
+          <div className="flex justify-between">
+            <h3 className="text-caption font-bold text-ink-soft">Équipe assignée</h3>
+            <MoreButton aria-expanded={teamOpen} onClick={() => setTeamOpen((v) => !v)}>
+              {teamOpen ? "Réduire" : "Voir tout"}
+            </MoreButton>
           </div>
-        </div>
-      </section>
+          <ul className="mt-2 space-y-2">
+            {selected.assigneeName ? (
+              <Member name={selected.assigneeName} role={selected.assigneeRole ?? "—"} />
+            ) : (
+              <li className="text-xs text-muted-soft">Aucun intervenant assigné.</li>
+            )}
+            {teamOpen ? TEAM_TEST.map((m) => <Member key={m.name} {...m} />) : null}
+          </ul>
+        </section>
+      </Card>
 
-      <section className="rounded-[15px] bg-white p-5 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
+      {showActions ? <Card className="p-5">
         <h2 className="text-sm font-bold text-ink">Actions rapides</h2>
-        <div className="mt-4 grid grid-cols-2 gap-4">
-          {actions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <button
-                key={action.id}
-                type="button"
-                onClick={action.run}
-                disabled={move.isPending}
-                className="flex flex-col items-center justify-center gap-2 rounded-[15px] bg-white py-4 shadow-[0_0_8px_0_rgba(160,160,160,0.56)] transition-colors hover:bg-brand-soft disabled:opacity-50"
-              >
-                <Icon className="h-[26px] w-[26px] text-brand" />
-                <span className="text-center text-xs leading-[13px] text-brand">{action.label}</span>
-              </button>
-            );
-          })}
+        <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+          {actions.map((a) => (
+            <ActionTile key={a.label} label={a.label} icon={a.icon} onClick={a.run} disabled={a.disabled || move.isPending} />
+          ))}
         </div>
-      </section>
+      </Card> : null}
     </div>
   );
 }
