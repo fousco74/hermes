@@ -13,7 +13,7 @@ const istok = Istok_Web({
 const niramit = Niramit({
   variable: "--font-niramit",
   subsets: ["latin"],
-  weight: ["700"],
+  weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {

@@ -1,0 +1,263 @@
+/*
+ * Design tokens Hermès : source unique des couleurs, typographies, rayons, ombres et dégradés.
+ * Valeurs relevées dans les maquettes Figma Hermès (Accueil 416:3, Vue 360° 478:393, Cases 495:870,
+ * complétées par 213:211, 188:5 et 348:40).
+ *
+ * Deux niveaux :
+ *   1. La palette (:root, --palette-*) : les teintes brutes. Changer une teinte ici la change partout.
+ *   2. Les tokens sémantiques (@theme) : ce que les composants utilisent.
+ *      Tailwind génère une classe par token : --color-brand → bg-brand, text-brand, border-brand…
+ *      --radius-panel → rounded-panel, --shadow-card → shadow-card, etc.
+ *
+ * Règle : aucune valeur hexadécimale dans les composants. Si une couleur manque, l'ajouter ici.
+ */
+
+:root {
+  /* Marque */
+  --palette-orange-25: #fef2ec;
+  --palette-orange-50: #fff5e3;
+  --palette-orange-400: #fd8734;
+  --palette-orange-450: #ff771c;
+  --palette-orange-500: #ff6600;
+  --palette-ember-900: #970000;
+
+  /* Nuit (barre latérale, barre d'appel, textes) */
+  --palette-night-900: #10161f;
+  --palette-night-800: #1e242d;
+  --palette-night-700: #272c35;
+  --palette-night-600: #3e4652;
+
+  /* Neutres */
+  --palette-white: #ffffff;
+  --palette-grey-10: #fdfeff;
+  --palette-grey-25: #fbfbfc;
+  --palette-grey-50: #f9fafb;
+  --palette-grey-100: #f2f4f6;
+  --palette-grey-150: #edeef2;
+  --palette-grey-200: #e4e4e4;
+  --palette-grey-250: #eaeaea;
+  --palette-grey-300: #c7c7c7;
+  --palette-grey-350: #aca9a9;
+  --palette-grey-400: #9c9c9c;
+  --palette-grey-500: #6f6f6f;
+  --palette-grey-700: #494949;
+
+  /* Crème et menthe (fonds de boutons et de suggestions) */
+  --palette-cream-50: #fffcf7;
+  --palette-cream-100: #fbf6ec;
+  --palette-cream-200: #fdf7f2;
+  --palette-mint-50: #f5fbf9;
+  --palette-mint-100: #eafff9;
+
+  /* États */
+  --palette-green-100: #e3fff0;
+  --palette-green-200: #a7dccc;
+  --palette-green-400: #00c465;
+  --palette-green-450: #22b278;
+  --palette-green-500: #08b13d;
+  --palette-green-800: #036f4f;
+  --palette-blue-100: #dcebff;
+  --palette-blue-200: #d1e3fb;
+  --palette-blue-300: #75b1ff;
+  --palette-blue-500: #2c83f4;
+  --palette-blue-700: #0a51af;
+  --palette-yellow-100: #fff4e1;
+  --palette-yellow-500: #fcc910;
+  --palette-yellow-700: #dd900b;
+  --palette-amber-100: #ffeac6;
+  --palette-red-100: #ffecec;
+  --palette-red-500: #ff0202;
+  --palette-red-600: #e60606;
+  --palette-red-700: #d22727;
+  --palette-pink-100: #ffe2f5;
+  --palette-pink-500: #ff005e;
+}
+
+@theme {
+  /* Le gabarit 2xl s'applique dès 1440 px : les maquettes font 1500 px de large. */
+  --breakpoint-2xl: 90rem;
+
+  /* ------------------------------------------------------------------ */
+  /* Couleurs                                                            */
+  /* ------------------------------------------------------------------ */
+
+  /* Marque */
+  --color-brand: var(--palette-orange-500);
+  --color-brand-light: var(--palette-orange-400); /* arrivée du dégradé */
+  --color-brand-active: var(--palette-orange-450); /* page courante de la pagination */
+  --color-brand-soft: var(--palette-orange-25); /* pastilles d'icônes, survol */
+  --color-brand-tint: var(--palette-orange-50); /* compteur de la file d'attente */
+
+  /* Texte */
+  --color-ink: var(--palette-night-900); /* texte principal */
+  --color-ink-soft: var(--palette-night-800); /* noms de clients */
+  --color-muted: var(--palette-grey-700); /* texte secondaire */
+  --color-muted-soft: var(--palette-grey-500); /* texte discret, dates */
+  --color-subtle: var(--palette-grey-400); /* icônes et mentions inactives */
+  --color-placeholder: var(--palette-grey-300);
+
+  /* Fonds */
+  --color-page: var(--palette-grey-10);
+  --color-card: var(--palette-white);
+  --color-surface: var(--palette-grey-100); /* en-tête, bandeau client, panneaux */
+  --color-row: var(--palette-grey-50); /* lignes éditables, notes */
+  --color-field-alt: var(--palette-grey-150);
+  --color-track: var(--palette-grey-150); /* fond des jauges */
+  --color-mint: var(--palette-mint-100); /* solde Orange Money */
+
+  /* Zones sombres */
+  --color-night: var(--palette-night-900);
+  --color-night-soft: var(--palette-night-800);
+  --color-night-tile: var(--palette-night-700); /* boutons du panneau d'appel vertical */
+  --color-night-control: var(--palette-night-600); /* boutons de la barre d'appel */
+
+  /* Bordures */
+  --color-line: var(--palette-grey-200); /* séparateurs */
+  --color-line-strong: var(--palette-grey-350); /* champs de recherche encadrés */
+  --color-field-border: color-mix(in srgb, var(--palette-grey-500) 20%, transparent);
+  --color-chip-border: color-mix(in srgb, var(--palette-grey-700) 35%, transparent);
+
+  /* États */
+  --color-success: var(--palette-green-500);
+  --color-success-soft: var(--palette-green-200);
+  --color-success-strong: var(--palette-green-800);
+  --color-success-tint: var(--palette-green-100);
+  --color-success-faint: var(--palette-mint-50); /* bouton « Prendre en charge » */
+  --color-info: var(--palette-blue-700);
+  --color-info-soft: var(--palette-blue-200);
+  --color-info-tint: var(--palette-blue-100);
+  --color-info-bright: var(--palette-blue-500);
+  --color-info-arrow: var(--palette-blue-300); /* flèches entre colonnes du Kanban */
+  --color-warning: var(--palette-yellow-700);
+  --color-warning-soft: var(--palette-yellow-100);
+  --color-warning-tint: var(--palette-amber-100);
+  --color-danger: var(--palette-red-600);
+  --color-danger-soft: var(--palette-red-100);
+  --color-hangup: var(--palette-red-700);
+  --color-accent-pink: var(--palette-pink-500);
+  --color-accent-pink-soft: var(--palette-pink-100);
+
+  /* Jauges (attente, SLA) */
+  --color-gauge-ok: var(--palette-green-400);
+  --color-gauge-sla: var(--palette-green-450);
+  --color-gauge-warn: var(--palette-yellow-500);
+  --color-gauge-late: var(--palette-orange-400);
+  --color-gauge-critical: var(--palette-red-500);
+
+  /* Séries du graphique de consommation */
+  --color-serie-1: var(--palette-green-500);
+  --color-serie-2: var(--palette-pink-500);
+  --color-serie-3: var(--palette-blue-700);
+
+  /* Kanban des cases */
+  --color-board: var(--palette-grey-25);
+  --color-board-analyse: #fffbec;
+  --color-board-intervention: #ffeded;
+  --color-board-resolution: #ddfff5;
+  --color-board-cloture: var(--palette-grey-250);
+
+  /* Présence */
+  --color-online: var(--palette-green-400);
+  --color-offline: var(--palette-grey-200);
+  --color-offline-ring: var(--palette-grey-400);
+
+  /* Cartes dossier */
+  --color-folder-yellow: #fff4d0;
+  --color-folder-pink: #ffe2ee;
+  --color-folder-teal: #dfeff2;
+
+  /* ------------------------------------------------------------------ */
+  /* Typographie                                                         */
+  /* ------------------------------------------------------------------ */
+
+  --font-sans: var(--font-istok), Arial, Helvetica, sans-serif;
+  --font-brand: var(--font-niramit), var(--font-istok), sans-serif; /* « HERMÈS » */
+
+  --text-micro: 0.625rem; /* 10px : mentions, boutons de ligne */
+  --text-micro--line-height: 0.875rem;
+  --text-mini: 0.6875rem; /* 11px : dates */
+  --text-mini--line-height: 1rem;
+  --text-caption: 0.8125rem; /* 13px */
+  --text-caption--line-height: 1.0625rem;
+  --text-md: 0.9375rem; /* 15px */
+  --text-md--line-height: 1.5rem;
+  --text-title: 1.25rem; /* 20px : nom du client, montants */
+  --text-title--line-height: 1.625rem;
+  --text-heading: 1.125rem; /* 18px : titre de page */
+  --text-heading--line-height: 1.5rem;
+  --text-display: 2rem; /* 32px : durée d'appel, indicateurs de l'accueil */
+  --text-display--line-height: 1;
+  --text-initials: 2.1875rem; /* 35px : initiales du bandeau client */
+  --text-initials--line-height: 1;
+  --text-metric: 2.5rem; /* 40px : cartes de statistiques */
+  --text-metric--line-height: 1;
+
+  /* ------------------------------------------------------------------ */
+  /* Rayons                                                              */
+  /* ------------------------------------------------------------------ */
+
+  --radius-chip: 5px; /* badges, pagination, date */
+  --radius-chip-lg: 7px; /* suggestions du conseiller AI */
+  --radius-field: 10px; /* boutons, champs, lignes */
+  --radius-row: 12px;
+  --radius-panel: 15px; /* panneaux, cartes */
+  --radius-section: 15px;
+  --radius-pill: 20px;
+
+  /* ------------------------------------------------------------------ */
+  /* Ombres                                                              */
+  /* ------------------------------------------------------------------ */
+
+  --shadow-card: 0 0 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-tile: 0 0 8px 0 rgb(160 160 160 / 0.56); /* tuiles d'action */
+  --shadow-row: 0 0 5px 0 rgb(160 160 160 / 0.35);
+  --shadow-field: inset 0 0 3px 0 rgb(0 0 0 / 0.15);
+  --shadow-selected: 0 0 2px 0 color-mix(in srgb, var(--palette-orange-500) 44%, transparent);
+  --shadow-popover: 0 8px 24px 0 rgb(0 0 0 / 0.14);
+  --shadow-floating: 0 8px 30px 0 rgb(0 0 0 / 0.35); /* appel en cours flottant */
+  --shadow-recording: 0 0 20px 5px color-mix(in srgb, var(--palette-red-600) 30%, transparent);
+  --drop-shadow-folder: 0 0 4px rgb(0 0 0 / 0.15);
+
+  /* ------------------------------------------------------------------ */
+  /* Gabarit                                                             */
+  /* ------------------------------------------------------------------ */
+
+  --spacing-sidebar: 101px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dégradés (pas de namespace Tailwind dédié)                         */
+/* ------------------------------------------------------------------ */
+
+/* Boutons pleins (« Client suivant », « Vue 360° ») */
+@utility bg-gradient-brand {
+  background-image: linear-gradient(90deg, var(--color-brand), var(--color-brand-light));
+}
+
+/* Boutons contour (« Créer un case », « Prise de commande ») */
+@utility bg-gradient-soft {
+  background-image: linear-gradient(90deg, var(--palette-mint-50), var(--palette-cream-200));
+}
+
+/* Suggestions du conseiller AI */
+@utility bg-gradient-cream {
+  background-image: linear-gradient(90deg, var(--palette-cream-50), var(--palette-cream-100));
+}
+
+/* Barre latérale */
+@utility bg-gradient-sidebar {
+  background-image: linear-gradient(180deg, var(--color-night) 32%, var(--color-night-soft));
+}
+
+/* Barre et panneaux d'appel */
+@utility bg-gradient-night {
+  background-image: linear-gradient(115deg, var(--color-night), var(--color-night-soft));
+}
+
+/* Panneau des indicateurs et carte « Infos stats éclaires » */
+@utility bg-gradient-ember {
+  background-image:
+    radial-gradient(60% 45% at 85% 12%, rgb(255 119 28 / 0.9), transparent 70%),
+    radial-gradient(70% 45% at 15% 70%, rgb(255 102 0 / 0.75), transparent 70%),
+    linear-gradient(160deg, var(--color-brand), var(--palette-ember-900));
+}
