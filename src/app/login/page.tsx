@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Logo from "@/components/layout/logo";
 
 const DEMO_ACCOUNTS = [
   { label: "Admin — Dorine Gambela", email: "dorine@hermes.ci", password: "admin123" },
@@ -44,13 +45,8 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
       {/* Panneau marque */}
-      <div className="relative hidden flex-col justify-between bg-linear-to-br from-ink to-ink-soft p-12 text-white lg:flex">
-        <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-[6px] bg-brand text-[10px] font-bold lowercase">
-            orange
-          </span>
-          <span className="font-brand text-2xl font-bold uppercase text-brand">Hermès</span>
-        </div>
+      <div className="relative hidden flex-col justify-between bg-gradient-night p-12 text-white lg:flex">
+        <Logo inline />
         <div>
           <h1 className="text-3xl font-bold leading-tight">
             Console du centre d&apos;appels
@@ -66,12 +62,9 @@ export default function LoginPage() {
       {/* Formulaire */}
       <div className="flex items-center justify-center bg-page p-6">
         <div className="w-full max-w-sm">
-          <div className="mb-8 flex items-center gap-2 lg:hidden">
-            <span className="grid h-8 w-8 place-items-center rounded-[6px] bg-brand text-[9px] font-bold lowercase text-white">
-              orange
-            </span>
-            <span className="font-brand text-lg font-bold uppercase text-brand">Hermès</span>
-          </div>
+          <div className="mb-8 lg:hidden">
+          <Logo inline />
+        </div>
 
           <h2 className="text-xl font-bold text-ink">Connexion</h2>
           <p className="mt-1 text-sm text-muted-soft">Accède à ton espace de travail.</p>
@@ -85,7 +78,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="prenom@hermes.ci"
                 autoComplete="email"
-                className="w-full rounded-[10px] border border-black/10 bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
+                className="w-full rounded-field border border-black/10 bg-card px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
               />
             </div>
             <div>
@@ -96,7 +89,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete="current-password"
-                className="w-full rounded-[10px] border border-black/10 bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
+                className="w-full rounded-field border border-black/10 bg-card px-3 py-2.5 text-sm text-ink outline-none focus:border-brand"
               />
             </div>
 
@@ -105,7 +98,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-[10px] bg-linear-to-r from-brand to-brand-light py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="w-full rounded-field bg-gradient-brand py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {loading ? "Connexion…" : "Se connecter"}
             </button>
@@ -123,7 +116,7 @@ export default function LoginPage() {
                     setPassword(acc.password);
                     setError(null);
                   }}
-                  className="rounded-[10px] border border-black/5 bg-white px-3 py-2 text-left text-xs transition-colors hover:bg-brand-soft"
+                  className="rounded-field border border-black/5 bg-card px-3 py-2 text-left text-xs transition-colors hover:bg-brand-soft"
                 >
                   <span className="block font-bold text-ink">{acc.label}</span>
                   <span className="block text-muted-soft">{acc.email}</span>

@@ -18,7 +18,7 @@ export const PAGE_ROLES: Record<string, Role[]> = {
   "/fil-attente": ["CONSEILLER", "SUPERVISEUR"],
   "/interactions": ["CONSEILLER", "SUPERVISEUR", "TECHNICIEN"],
   "/vue-360": ["CONSEILLER", "SUPERVISEUR", "TECHNICIEN"],
-  "/reclamations": ["SUPERVISEUR", "TECHNICIEN"],
+  "/cases": ["CONSEILLER", "SUPERVISEUR", "TECHNICIEN"],
   "/services": ["SUPERVISEUR"],
   "/tableau-de-bord": ["SUPERVISEUR"],
   "/chat": ["CONSEILLER", "SUPERVISEUR"],

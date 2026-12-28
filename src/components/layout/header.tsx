@@ -1,57 +1,108 @@
-import { BellIcon, ChatBubbleIcon } from "@/components/icons";
-import ClientSearch from "@/components/shared/client-search";
-import LiveClock from "@/components/shared/live-clock";
-import { ROLE_LABELS, type Role } from "@/lib/roles";
+"use client";
 
-function initialsOf(name: string): string {
-  return name
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { BellIcon, MessageLineIcon } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
+import { Dropdown, DropdownItem } from "@/components/ui/dropdown";
+import { StatusDot } from "@/components/ui/person-chip";
+import { canAccess, ROLE_LABELS, type Role } from "@/lib/roles";
+import { cn } from "@/lib/utils";
+import { toast } from "@/stores/toast-store";
+import { NOTIFICATIONS, UNREAD_MESSAGES } from "./data";
+import HeaderSearch from "./header-search";
+import Today from "./today";
 
-export default function Header({
-  userName,
-  role,
-}: {
-  userName: string;
-  role: Role;
-}) {
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+/** En-tête en deux blocs : date et recherche client, puis alertes, messagerie et compte. */
+export default function Header({ role, userName }: { role: Role; userName: string }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const unread = NOTIFICATIONS.filter((n) => n.unread).length;
+
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    // Les données clients en cache ne doivent pas survivre à la session.
+    queryClient.clear();
+    toast.info("Déconnecté");
+    router.push("/login");
+    router.refresh();
+  };
+
   return (
-    <header className="flex h-[84px] shrink-0 items-center gap-6 bg-white px-9 shadow-[0_0_2px_0_rgba(0,0,0,0.25)]">
-      <LiveClock />
-
-      <div className="flex-1">
-        <ClientSearch placeholder="Rechercher un client (nom, téléphone, email…)" />
+    <header className="sticky top-0 z-30 grid grid-cols-1 gap-3.75 bg-page pt-3.25 lg:grid-cols-[minmax(0,1036fr)_minmax(290px,312fr)]">
+      <div className="flex min-h-22.25 flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-panel bg-surface py-3 pl-5 pr-4.25 xl:flex-nowrap xl:py-0 2xl:pl-9.5">
+        <Today />
+        <div className="w-full xl:max-w-157">
+          <HeaderSearch />
+        </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="grid h-[35px] w-[35px] place-items-center rounded-full bg-[#f5f5f5] text-ink transition-colors hover:bg-[#ececec]"
+      <div className="flex min-h-22.25 items-center gap-3.25 rounded-panel bg-surface px-5 2xl:pl-7">
+        <Dropdown
+          triggerLabel={`Notifications (${unread} non lues)`}
+          triggerClassName={cn("relative grid size-8.75 place-items-center rounded-full text-ink transition-colors hover:bg-card", FOCUS)}
+          trigger={
+            <>
+              <BellIcon className="size-5.25" />
+              {unread > 0 ? <StatusDot status="alert" className="absolute right-1.5 top-1.5" /> : null}
+            </>
+          }
+          panelClassName="w-80 p-2"
         >
-          <BellIcon className="h-[21px] w-[21px]" />
-        </button>
-        <button
-          type="button"
-          aria-label="Messages"
-          className="grid h-[35px] w-[35px] place-items-center rounded-full bg-black text-white transition-colors hover:bg-black/80"
-        >
-          <ChatBubbleIcon className="h-[21px] w-[21px]" />
-        </button>
+          {() => (
+            <>
+              <p className="px-2 pb-2 pt-1 text-sm font-bold text-ink">Notifications</p>
+              <ul className="space-y-1">
+                {NOTIFICATIONS.map((n) => (
+                  <li key={n.id} className={cn("rounded-field px-3 py-2", n.unread && "bg-brand-soft")}>
+                    <p className="text-sm font-bold text-ink">{n.title}</p>
+                    <p className="mt-0.5 text-xs text-muted">{n.detail}</p>
+                    <p className="mt-1 text-xs text-muted-soft">{n.time}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Dropdown>
 
-        <div className="ml-1 flex items-center gap-2.5">
-          <span className="grid h-[45px] w-[45px] place-items-center rounded-full bg-brand text-sm font-bold text-white">
-            {initialsOf(userName)}
-          </span>
-          <div className="leading-tight">
-            <p className="text-sm font-bold text-ink">{userName}</p>
-            <p className="text-sm text-ink">{ROLE_LABELS[role]}</p>
-          </div>
-        </div>
+        {canAccess(role, "/chat") ? (
+          <Link
+            href="/chat"
+            aria-label={`Messagerie (${UNREAD_MESSAGES} messages non lus)`}
+            className={cn("grid size-8.75 shrink-0 place-items-center rounded-full bg-black text-white transition-opacity hover:opacity-80", FOCUS)}
+          >
+            <MessageLineIcon className="size-3.75" />
+          </Link>
+        ) : null}
+
+        <Dropdown
+          triggerLabel={`Compte de ${userName}`}
+          triggerClassName={cn("flex min-w-0 items-center gap-2 rounded-field text-left text-sm text-ink", FOCUS)}
+          trigger={
+            <>
+              <Avatar name={userName} />
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate font-bold">{userName}</span>
+                <span className="block truncate">{ROLE_LABELS[role]}</span>
+              </span>
+            </>
+          }
+        >
+          {(close) => (
+            <DropdownItem
+              tone="danger"
+              onSelect={() => {
+                close();
+                void logout();
+              }}
+            >
+              Se déconnecter
+            </DropdownItem>
+          )}
+        </Dropdown>
       </div>
     </header>
   );

@@ -1,19 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getJSON } from "@/lib/api";
-import { SearchIcon } from "@/components/icons";
+import { SearchBrandIcon, SearchLineIcon } from "@/components/icons";
+import { cn } from "@/lib/utils";
 import type { ClientSummaryDTO } from "@/types/api";
 
 export default function ClientSearch({
   placeholder = "Rechercher un client (nom, téléphone, email…)",
   onSelect,
+  autoFocus = false,
+  id,
+  variant = "field",
+  leading,
+  searchField,
 }: {
   placeholder?: string;
   /** Si fourni, appelé au lieu de naviguer vers la Vue 360°. */
   onSelect?: (client: ClientSummaryDTO) => void;
+  autoFocus?: boolean;
+  id?: string;
+  /** header : grand champ blanc de l'en-tête, loupe orange à droite. */
+  variant?: "field" | "header";
+  /** Contenu placé avant le champ (sélecteur de type de recherche). */
+  leading?: ReactNode;
+  /** Limite les résultats à ceux dont ce champ contient la saisie (espaces et casse ignorés). */
+  searchField?: (client: ClientSummaryDTO) => string;
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -25,6 +39,11 @@ export default function ClientSearch({
     enabled: open && q.length > 0,
   });
 
+  const normalize = (value: string) => value.toLowerCase().replaceAll(/\s/g, "");
+  const results = searchField
+    ? data?.filter((client) => normalize(searchField(client)).includes(normalize(q)))
+    : data;
+
   const handleSelect = (client: ClientSummaryDTO) => {
     setOpen(false);
     setQ("");
@@ -33,37 +52,57 @@ export default function ClientSearch({
   };
 
   return (
-    <div className="relative">
-      <div className="flex items-center gap-2 rounded-[10px] bg-white px-4 py-2.5 shadow-[inset_0_0_3px_0_rgba(0,0,0,0.15)]">
-        <SearchIcon className="h-4 w-4 shrink-0 text-muted-soft" />
+    <div
+      className={cn("relative", variant === "header" && "w-full")}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <div
+        className={cn(
+          "flex items-center shadow-field focus-within:ring-2 focus-within:ring-brand/40",
+          variant === "header" ? "h-15 gap-3 rounded-panel bg-card pl-3 pr-4.5" : "h-8.75 gap-2 rounded-field bg-surface px-3",
+        )}
+      >
+        {leading}
+        {variant === "field" ? <SearchLineIcon className="size-4 shrink-0 text-muted-soft" /> : null}
         <input
+          id={id}
           value={q}
+          autoFocus={autoFocus}
           onChange={(e) => {
             setQ(e.target.value);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
           placeholder={placeholder}
-          className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted-soft"
+          aria-label={variant === "header" ? placeholder : undefined}
+          autoComplete="off"
+          className={cn(
+            "w-full min-w-0 bg-transparent text-sm text-ink outline-none",
+            variant === "header" ? "placeholder:text-placeholder" : "placeholder:text-subtle",
+          )}
         />
+        {variant === "header" ? <SearchBrandIcon aria-hidden="true" className="size-5 shrink-0 text-brand" /> : null}
       </div>
 
       {open && q.length > 0 ? (
-        <ul className="absolute z-30 mt-2 max-h-72 w-full overflow-auto rounded-[10px] bg-white p-1 shadow-[0_8px_24px_rgba(0,0,0,0.14)]">
-          {isFetching ? (
-            <li className="px-3 py-2 text-sm text-muted-soft">Recherche…</li>
-          ) : null}
-          {!isFetching && data && data.length === 0 ? (
+        <ul className="absolute z-30 mt-2 max-h-72 w-full overflow-auto rounded-field bg-card p-1 shadow-popover">
+          {isFetching ? <li className="px-3 py-2 text-sm text-muted-soft">Recherche…</li> : null}
+          {!isFetching && results && results.length === 0 ? (
             <li className="px-3 py-2 text-sm text-muted-soft">Aucun client trouvé</li>
           ) : null}
-          {data?.map((client) => (
+          {results?.map((client) => (
             <li key={client.id}>
               <button
                 type="button"
                 onClick={() => handleSelect(client)}
-                className="flex w-full items-center gap-3 rounded-[8px] px-3 py-2 text-left transition-colors hover:bg-brand-soft"
+                className="flex w-full items-center gap-3 rounded-chip px-3 py-2 text-left transition-colors hover:bg-brand-soft"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-xs text-white">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-xs text-white">
                   {client.initials}
                 </span>
                 <span className="min-w-0">
