@@ -42,7 +42,7 @@ Phase actuelle : **front uniquement**, avec des **données de test**, **fidèle 
 
 | # | Page | Route | Rôle | Profils | Lot | Exigences | Statut |
 |---|---|---|---|---|---|---|---|
-| 8 | Recherche client | `/vue-360` | Recherche avancée multicritères et combinée, résultats paginés, ouverture de la fiche | Tous sauf PDV | L1 | RCH-01/02, C1-EF-04..06 | À faire |
+| 8 | Recherche client | `/vue-360` | Recherche avancée multicritères et combinée, résultats paginés, ouverture de la fiche | Tous sauf PDV | L1 | RCH-01/02, C1-EF-04..06 | En cours : recherche et aperçu des clients ; critères combinés et pagination serveur à faire |
 
 ## E. Vue 360 (fiche client)
 
@@ -64,7 +64,7 @@ Toutes ces pages partagent un layout commun : bandeau client persistant, onglets
 
 | # | Page | Route | Rôle | Profils | Lot | Exigences | Statut |
 |---|---|---|---|---|---|---|---|
-| 15 | Journal des interactions | `/interactions` | Interactions du conseiller (de l'équipe pour SUP), filtres, reprise d'une interaction | Tous sauf PDV | L1 | C1-EF-22/24 | À faire |
+| 15 | Journal des interactions | `/interactions` | Interactions du conseiller (de l'équipe pour SUP), filtres, reprise d'une interaction | Tous sauf PDV | L1 | C1-EF-22/24 | En cours : indicateurs, graphiques, tableau triable et export CSV ; reprise d'une interaction à faire |
 | 16 | Cases (corbeilles) | `/cases` (ex-`/reclamations`, redirigée) | Corbeilles de traitement et cases assignés ; vues liste et kanban ; filtres par statut, priorité, SLA en risque | CA, CC, SAV, SUP | L1 | C1-EF-23, CAS-02/03 | En cours : maquettes 495:870 (liste) et 348:40 (Kanban) appliquées ; filtres priorité et SLA à faire |
 | 17 | Détail d'un case | `/cases/[id]` | Qualification, chronologie, interactions rattachées, résumé, SLA, pièces jointes ; requalifier, relancer (Outlook), escalader, clôturer | CA, CC, SAV, SUP | L1 | CAS-04..08 | À faire |
 
@@ -113,7 +113,7 @@ Toutes ces pages partagent un layout commun : bandeau client persistant, onglets
 | 31 | Règles FOE | `/admin/regles-foe` | Catalogue des actions, activation, quotas (jour, semaine, mois × login, MSISDN), nombre de clics maximal, action sensible (4 yeux) | ADM | L1 | C1-EF-15, C1-ENF-19 | À faire |
 | 32 | Qualifications et acheminement | `/admin/qualifications` | Arborescence sujet → catégorie → motif → sous-motif, corbeilles, règles de routage, SLA par type | ADM | L1 | C1-EF-23, CAS-02 | À faire |
 | 33 | Paramètres et libellés | `/admin/parametres` | Timeout, délais d'appel aux API, seuils d'alerte, libellés ; import et export de la configuration | ADM | L1 | C1-ENF-22, NFG-011/032 | À faire |
-| 34 | Journal d'audit | `/admin/audit` | Consultation en lecture seule (qui, quoi, quand, poste, client), filtres, export | ADM sécurité | L1 | C1-ENF-21 | À faire |
+| 34 | Journal d'audit | `/admin/audit` | Consultation en lecture seule (qui, quoi, quand, poste, client), filtres, export | ADM sécurité | L1 | C1-ENF-21, E11.1..3, NFG-031/037 | En cours sur `/logs` (données de test) : indicateurs, filtres, détail, export CSV tracé ; API d'audit et transmission au SIEM à faire |
 | 35 | État du système | `/admin/etat-systeme` | Santé de l'application et de ses dépendances (Chantier 2, Genesys, RightQ, SSO, IA) : OK, dégradé ou KO | ADM, exploitants | L1 | C1-ENF-49, NFG-070 | À faire |
 
 ## M. Compte
@@ -153,6 +153,7 @@ Toutes ces pages partagent un layout commun : bandeau client persistant, onglets
 | `/historique` | `/vue-360/[id]/historique` |
 | `/chat` | chat communautaire (contenu différent) |
 | `/tableau-de-bord` | mes indicateurs (+ `/supervision`) |
+| `/logs` | `/admin/audit` |
 | `/parametres` | `/mon-compte` + `/admin/parametres` |
 | `/services` | **à supprimer** (aucune exigence ne la couvre) ; le catalogue d'offres arrive avec la prise de commande (L2) |
 
@@ -176,3 +177,5 @@ La série récente fixe le shell ; les écrans anciens ne servent que pour leur 
 - **Shell** : `src/components/layout/` (Sidebar, Header, HeaderSearch, PageActions, PageHeader).
 - **Composants** : `src/components/ui/` (Button, Panel/Card, StatCard, StatusBadge, Gauge, Pagination, ActionTile, Donut, Dropdown, champs…).
 - **Blocs métier partagés** : `src/features/appel/` (barre, panneau, encadré et bulle d'appel), `src/features/conseiller-ai/`, `ClientBanner` (`src/features/vue-360/`).
+- **Graphiques et tableaux** : `src/components/ui/chart.tsx` (Recharts), `src/components/ui/data-table.tsx` (TanStack Table v9), couleurs `--color-chart-*`.
+- **Écrans** : toutes les pages existantes s'adaptent de 320 à 2560 px (menu coulissant sur téléphone, tableaux en cartes).
