@@ -3,13 +3,13 @@ import {
   ChatAuthor,
   ClientStatus,
   InteractionChannel,
-  QueueChannel,
   QueueStatus,
   ReclamationStatus,
   Role,
   type Prisma,
 } from "@prisma/client";
 import { hashPassword } from "../src/lib/crypto";
+import { QUEUE, REPEAT_TODAY } from "./demo-queue";
 
 const prisma = new PrismaClient();
 
@@ -90,22 +90,6 @@ const CLIENTS: ClientSeed[] = [
   { code: "CL-RT09758354", firstName: "Waissa", lastName: "Touré", initials: "WT", phone: "01 45 89 23 67 10", email: "waissa.toure@gmail.com", address: "Korhogo, Centre", idDocument: "CNI - CI1129087WT45", subscribedAt: new Date("2013-01-05"), mobileMoneyBalance: 201500 },
   { code: "CL-RT09758355", firstName: "Idrissa", lastName: "Koné", initials: "IK", phone: "07 65 43 21 98 76", email: "idrissa.kone@gmail.com", address: "Abidjan, Adjamé", idDocument: "CNI - CI8800231IK67", subscribedAt: new Date("2022-06-19"), mobileMoneyBalance: 18300 },
   { code: "CL-RT09758356", firstName: "Arnaud", lastName: "Godo", initials: "AG", phone: "05 09 88 76 54 32", email: "arnaud.godo@gmail.com", address: "Abidjan, Cocody Angré", idDocument: "CNI - CI3345987AG12", subscribedAt: new Date("2019-10-02"), mobileMoneyBalance: 67800 },
-];
-
-const QUEUE: { code: string; position: number; channel: QueueChannel; reason: string; waitTime: string }[] = [
-  { code: "CL-RT09758356", position: 1, channel: QueueChannel.APPEL, reason: "Problème de connection internet", waitTime: "02:15" },
-  { code: "CL-RT09758349", position: 2, channel: QueueChannel.APPEL, reason: "Demande de remboursement", waitTime: "03:40" },
-  { code: "CL-RT09758355", position: 3, channel: QueueChannel.CHAT, reason: "Problème de connection internet", waitTime: "01:05" },
-  { code: "CL-RT09758347", position: 4, channel: QueueChannel.APPEL, reason: "Facture incorrecte", waitTime: "04:22" },
-  { code: "CL-RT09758348", position: 5, channel: QueueChannel.CHAT, reason: "Activation de service", waitTime: "00:55" },
-  { code: "CL-RT09758352", position: 6, channel: QueueChannel.APPEL, reason: "Problème de connection internet", waitTime: "05:10" },
-  { code: "CL-RT09758350", position: 7, channel: QueueChannel.APPEL, reason: "Demande d'informations", waitTime: "02:48" },
-];
-
-/** Clients de la file ayant déjà contacté plusieurs fois aujourd'hui (alerte "rappel"). */
-const REPEAT_TODAY: { code: string; reason: string; minutesAgo: number[] }[] = [
-  { code: "CL-RT09758356", reason: "Problème de connection internet", minutesAgo: [240, 95, 18] },
-  { code: "CL-RT09758349", reason: "Demande de remboursement", minutesAgo: [180, 40] },
 ];
 
 type ReclamationSeed = {

@@ -26,7 +26,7 @@ export default function QueueSidePanel() {
   const simulated = (label: string) => () => toast.info(`${label} — action simulée`);
 
   return (
-    <aside className="min-w-0 space-y-3.5">
+    <aside className="grid min-w-0 grid-cols-1 items-start gap-3.5 md:max-xl:grid-cols-2">
       <Card className="p-3 pt-4">
         <div className="flex justify-between px-3">
           <h2 className="text-sm font-bold text-ink">Réclamations en cours</h2>
