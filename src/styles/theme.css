@@ -71,6 +71,7 @@
   --palette-red-700: #d22727;
   --palette-pink-100: #ffe2f5;
   --palette-pink-500: #ff005e;
+  --palette-plum-600: #a8327e;
 }
 
 @theme {
@@ -223,6 +224,20 @@
   /* ------------------------------------------------------------------ */
 
   --spacing-sidebar: 101px;
+  --container-app: 120rem; /* largeur maximale du contenu sur les très grands écrans */
+}
+
+/*
+ * Couleurs des graphiques. `static` : elles sont lues par Recharts avec var(), Tailwind ne doit pas
+ * les retirer. Ordre fixe, contrôlé pour le daltonisme : une couleur suit toujours la même donnée.
+ */
+@theme static {
+  --color-chart-1: var(--palette-orange-500);
+  --color-chart-2: var(--palette-blue-700);
+  --color-chart-3: var(--palette-green-450);
+  --color-chart-4: var(--palette-plum-600);
+  --color-chart-grid: var(--palette-grey-200);
+  --color-chart-axis: var(--palette-grey-500);
 }
 
 /* ------------------------------------------------------------------ */

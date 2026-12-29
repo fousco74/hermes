@@ -5,7 +5,7 @@ import { CaretDownIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 const CELL =
-  "grid size-5.5 place-items-center rounded-chip text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brand";
+  "grid size-5.5 place-items-center rounded-chip text-xs transition-colors pointer-coarse:size-9 focus-visible:outline-2 focus-visible:outline-brand";
 
 /** Découpe une liste en pages ; la page courante reste valide quand la liste raccourcit. */
 export function usePagination<T>(items: T[], pageSize: number) {

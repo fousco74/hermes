@@ -47,7 +47,7 @@ export function FormSection({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-section bg-card px-10 pb-6 pt-3.5", className)}>
+    <section className={cn("rounded-section bg-card px-4 pb-6 sm:px-10 pt-3.5", className)}>
       <h3 className="flex items-center gap-1.25 text-base font-bold text-ink">
         {icon}
         {title}
