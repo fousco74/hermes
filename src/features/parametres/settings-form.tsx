@@ -75,9 +75,9 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
         e.preventDefault();
         save.mutate();
       }}
-      className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+      className="grid grid-cols-1 gap-3.5 lg:grid-cols-2"
     >
-      <section className="rounded-panel bg-card p-6 shadow-card">
+      <section className="rounded-panel bg-card p-4 shadow-card sm:p-6">
         <h2 className="text-sm font-bold text-ink">Profil agent</h2>
         <div className="mt-4 space-y-4">
           <div>
@@ -110,7 +110,7 @@ function SettingsFormInner({ initial }: { initial: SettingsDTO }) {
         </div>
       </section>
 
-      <section className="rounded-panel bg-card p-6 shadow-card">
+      <section className="rounded-panel bg-card p-4 shadow-card sm:p-6">
         <h2 className="text-sm font-bold text-ink">Préférences</h2>
         <div className="mt-4 space-y-4">
           <div>
