@@ -211,7 +211,7 @@ export default function NewCaseFormLive() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="mt-2.25 grid grid-cols-1 gap-x-4.25 gap-y-5.75 xl:grid-cols-[719fr_575fr]"
+      className="mt-2.25 grid grid-cols-1 gap-x-4.25 gap-y-5.75 xl:grid-cols-[minmax(0,719fr)_minmax(0,575fr)]"
     >
       {/* Ligne de titre : alignée sur le panneau de gauche, comme dans la maquette. */}
       <div className="flex flex-wrap items-center justify-between gap-3 xl:pl-10.5">
@@ -256,7 +256,7 @@ export default function NewCaseFormLive() {
       <div aria-hidden="true" className="hidden xl:block" />
 
       {/* ------------------------- Paramètres du case ------------------------- */}
-      <Panel className="px-7.25 pb-6 pt-4.5">
+      <Panel className="min-w-0 px-3 pb-3 pt-4.5 sm:px-7.25 sm:pb-6">
         <h2 className="pl-3.5 text-base font-bold text-ink">Paramètres du case</h2>
 
         <div className="mt-2.75 space-y-3.75">
@@ -537,7 +537,7 @@ export default function NewCaseFormLive() {
       </Panel>
 
       {/* --------------------- Description et pièces jointes --------------------- */}
-      <Panel className="flex flex-col pb-13 pl-7.5 pr-6 pt-4.5">
+      <Panel className="flex min-w-0 flex-col px-3 pb-6 pt-4.5 sm:pb-13 sm:pl-7.5 sm:pr-6">
         <h2 className="pl-3 text-base font-bold text-ink">Description et pièces jointes</h2>
 
         <div className="mt-2.75">

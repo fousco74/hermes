@@ -16,14 +16,14 @@ export default function ReclamationsStats() {
   return (
     <section
       aria-label="Indicateurs"
-      className="grid grid-cols-2 gap-2.75 lg:grid-cols-3 xl:grid-cols-[repeat(5,minmax(0,204fr))_minmax(0,268fr)]"
+      className="grid grid-cols-2 gap-2.75 md:grid-cols-3 xl:grid-cols-[repeat(5,minmax(0,204fr))_minmax(0,268fr)]"
     >
       <StatCard tone="brand" icon={FolderAddIcon} label="Nbre de cases ouverts" value={show(openCaseCount)} unit="Cases" delta={CASES_TEST.openedDelta} />
       <StatCard tone="pink" icon={TimeIcon} label="Temps SLA traitement moyen" value={CASES_TEST.slaHours} unit="Heures" delta={CASES_TEST.slaDelta} deltaTone="success" />
       <StatCard tone="brand" icon={ClipboardIcon} label="Nbre de cases en cours" value={show(inProgressCaseCount)} unit="Cases" delta={CASES_TEST.inProgressDelta} />
       <StatCard tone="brand" icon={ClipboardIcon} label="Nbre de cases résolus" value={show(resolvedCaseCount)} unit="Cases" delta={CASES_TEST.resolvedDelta} />
       <StatCard tone="brand" icon={ClipboardIcon} label="Nbre de clients satisfaits" value={CASES_TEST.satisfied} unit="Clients" delta={CASES_TEST.satisfiedDelta} />
-      <article className="flex min-h-35 flex-col justify-center rounded-panel bg-gradient-ember px-5 py-4 text-white shadow-card">
+      <article className="flex min-h-35 flex-col justify-center rounded-panel bg-gradient-ember px-3.5 py-4 text-white sm:px-5 shadow-card">
         <h2 className="flex items-center gap-2 text-xs font-bold">
           <InfoFillIcon className="size-6.25" />
           Infos stats éclaires

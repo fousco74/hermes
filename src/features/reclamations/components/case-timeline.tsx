@@ -32,7 +32,7 @@ export default function CaseTimeline({
               <li
                 key={r.id}
                 className={cn(
-                  "relative flex min-h-12 items-center gap-3 rounded-field bg-card px-4 shadow-card",
+                  "relative flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-field bg-card px-3 py-2 shadow-card sm:flex-nowrap sm:px-4 sm:py-0",
                   r.id === selectedId && "ring-1 ring-brand",
                 )}
               >
@@ -43,10 +43,12 @@ export default function CaseTimeline({
                 >
                   {r.reference}
                 </button>
-                <span className="min-w-0 flex-1 truncate text-mini text-muted">
+                <span className="order-last min-w-0 basis-full truncate text-mini text-muted sm:order-none sm:flex-1 sm:basis-0">
                   {r.subject} · {r.clientName}
                 </span>
-                <CaseStatusBadge status={r.status} />
+                <span className="ml-auto sm:ml-0">
+                  <CaseStatusBadge status={r.status} />
+                </span>
                 <CaseMenu item={r} />
               </li>
             ))}

@@ -16,7 +16,7 @@ export default function CaseMenu({ item }: { item: ReclamationDTO }) {
     <div className="relative z-10">
       <Dropdown
         triggerLabel={`Plus d'actions pour ${item.reference}`}
-        triggerClassName="grid size-6 place-items-center rounded-chip text-ink hover:bg-surface"
+        triggerClassName="grid size-6 place-items-center rounded-chip text-ink pointer-coarse:size-9 hover:bg-surface"
         trigger={<DotsIcon className="size-5" />}
       >
         {(close) => (

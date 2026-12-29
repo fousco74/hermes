@@ -36,8 +36,8 @@ export default function CaseKanban({
   };
 
   return (
-    <div className="flex-1 overflow-x-auto pb-1">
-      <div className="flex min-h-full min-w-215 items-stretch gap-0.5">
+    <div className="flex-1 snap-x overflow-x-auto pb-1 md:snap-none">
+      <div className="flex min-h-full min-w-300 md:min-w-210 items-stretch gap-0.5">
         {STATUS_ORDER.map((status, index) => {
           const cards = items.filter((r) => r.status === status);
           return (
@@ -60,7 +60,7 @@ export default function CaseKanban({
                   e.preventDefault();
                   drop(e.dataTransfer.getData("text/plain"), status);
                 }}
-                className={cn("min-w-0 flex-1 rounded-panel bg-board px-3 pb-3 pt-3.5 shadow-card", over === status && "ring-2 ring-brand/50")}
+                className={cn("min-w-0 flex-1 snap-center rounded-panel bg-board px-3 pb-3 pt-3.5 shadow-card", over === status && "ring-2 ring-brand/50")}
               >
                 <h3 className="px-1 text-xs font-bold text-ink">
                   {STATUS_LABELS[status]} <span className="font-normal">({cards.length})</span>

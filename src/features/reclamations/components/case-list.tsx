@@ -9,7 +9,10 @@ import CaseMenu from "./case-menu";
 import { CaseStatusBadge, slaTone } from "./case-status";
 
 const PAGE_SIZE = 6;
-const COLUMNS = "grid grid-cols-[34px_minmax(150px,1.4fr)_minmax(100px,1fr)_64px_92px_24px] items-center gap-x-3";
+/** Colonnes du tableau, dès que le panneau est assez large (sinon chaque ligne devient une carte). */
+const COLUMNS = "@[35rem]:grid-cols-[34px_minmax(150px,1.4fr)_minmax(100px,1fr)_64px_92px_24px] items-center gap-x-3";
+/** Remet une cellule placée à la main dans l'ordre du tableau. */
+const IN_TABLE = "@[35rem]:col-auto @[35rem]:row-auto";
 
 /** Vue liste des cases. */
 export default function CaseList({
@@ -24,9 +27,9 @@ export default function CaseList({
   const { page, pageCount, setPage, pageItems } = usePagination(items, PAGE_SIZE);
   return (
     <>
-      <div className="min-w-0 flex-1 overflow-x-auto md:overflow-visible">
-        <div role="table" aria-label="Cases" className="min-w-140">
-          <div role="row" className={cn(COLUMNS, "px-4 text-xs font-bold text-muted")}>
+      <div className="@container min-w-0 flex-1">
+        <div role="table" aria-label="Cases">
+          <div role="row" className={cn(COLUMNS, "hidden px-4 text-xs font-bold text-muted @[35rem]:grid")}>
             <span />
             <span role="columnheader">Réclamations</span>
             <span role="columnheader">Motif</span>
@@ -41,7 +44,7 @@ export default function CaseList({
                 role="row"
                 className={cn(
                   COLUMNS,
-                  "relative min-h-16.75 rounded-field bg-card px-4 shadow-card transition-shadow",
+                  "relative grid min-h-16.75 grid-cols-[34px_minmax(0,1fr)_auto] gap-y-2 rounded-field bg-card px-3 py-3 shadow-card transition-shadow @[35rem]:px-4 @[35rem]:py-0",
                   r.id === selectedId && "ring-1 ring-brand",
                 )}
               >
@@ -58,8 +61,8 @@ export default function CaseList({
                   </button>
                   <p className="mt-1 truncate text-micro text-muted-soft">{r.createdAtLabel}</p>
                 </div>
-                <p role="cell" className="line-clamp-2 text-mini leading-3.5 text-ink">{r.subject}</p>
-                <div role="cell">
+                <p role="cell" className={cn("col-span-2 col-start-2 row-start-2 line-clamp-2 text-mini leading-3.5 text-ink", IN_TABLE)}>{r.subject}</p>
+                <div role="cell" className={cn("col-start-2 row-start-3", IN_TABLE)}>
                   <Gauge
                     value={r.slaPercent}
                     tone={slaTone(r.status, r.slaPercent)}
@@ -67,10 +70,10 @@ export default function CaseList({
                     className="h-1.25 w-15.75"
                   />
                 </div>
-                <div role="cell" className="flex justify-center">
+                <div role="cell" className={cn("col-start-3 row-start-3 flex justify-end @[35rem]:justify-center", IN_TABLE)}>
                   <CaseStatusBadge status={r.status} />
                 </div>
-                <div role="cell">
+                <div role="cell" className={cn("col-start-3 row-start-1 flex justify-end", IN_TABLE)}>
                   <CaseMenu item={r} />
                 </div>
               </div>
