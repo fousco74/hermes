@@ -17,7 +17,7 @@ function NavLink({ item, active, iconOnly = false }: { item: NavItem; active: bo
       className={cn(
         "flex flex-col items-center justify-center gap-1 rounded-field transition-colors",
         "focus-visible:outline-2 focus-visible:outline-brand",
-        iconOnly ? "size-11" : "min-h-14.5 w-20 px-1 py-1.5",
+        iconOnly ? "size-11" : "min-h-14.5 w-20 px-1 py-1.5 [@media(max-height:52rem)]:min-h-12 [@media(max-height:52rem)]:gap-0.5 [@media(max-height:52rem)]:py-1",
         active ? "bg-brand/20 text-brand" : "text-white hover:bg-white/10",
       )}
     >
@@ -33,13 +33,13 @@ export default function Sidebar({ role }: { role: Role }) {
   const allowed = (items: NavItem[]) => items.filter((item) => canAccess(role, item.href));
 
   return (
-    <aside className="sticky top-0 z-40 flex h-screen w-sidebar shrink-0 flex-col items-center overflow-y-auto bg-gradient-sidebar pb-6 pt-9.25 [scrollbar-width:none]">
+    <aside className="sticky top-0 z-40 hidden h-dvh w-sidebar shrink-0 flex-col items-center overflow-y-auto bg-gradient-sidebar md:flex pb-6 pt-9.25 [scrollbar-width:none]">
       <Link href="/" aria-label="Hermès, accueil">
         <Logo />
       </Link>
 
-      <nav aria-label="Navigation principale" className="mt-8">
-        <ul className="space-y-1.5">
+      <nav aria-label="Navigation principale" className="mt-8 [@media(max-height:52rem)]:mt-4">
+        <ul className="space-y-1.5 [@media(max-height:52rem)]:space-y-0.5">
           {allowed(MAIN_NAV).map((item) => (
             <li key={item.href}>
               <NavLink item={item} active={isActivePath(pathname, item.href)} />

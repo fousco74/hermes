@@ -6,6 +6,7 @@ import {
   HistoryIcon,
   HomeIcon,
   KpiIcon,
+  LogsIcon,
   QueueIcon,
   ServicesIcon,
   SettingsIcon,
@@ -28,6 +29,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: "Services", href: "/services", icon: ServicesIcon },
   { label: "Statistiques", href: "/tableau-de-bord", icon: KpiIcon },
   { label: "Chat", href: "/chat", icon: ChatIcon },
+  { label: "Logs", href: "/logs", icon: LogsIcon },
 ];
 
 /** Bas de la barre latérale (icônes seules). */

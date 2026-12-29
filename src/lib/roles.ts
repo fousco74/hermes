@@ -23,6 +23,7 @@ export const PAGE_ROLES: Record<string, Role[]> = {
   "/tableau-de-bord": ["SUPERVISEUR"],
   "/chat": ["CONSEILLER", "SUPERVISEUR"],
   "/historique": ["CONSEILLER", "SUPERVISEUR", "TECHNICIEN"],
+  "/logs": [], // ADMIN uniquement
   "/parametres": [], // ADMIN uniquement
 };
 
