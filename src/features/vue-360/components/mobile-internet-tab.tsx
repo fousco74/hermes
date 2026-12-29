@@ -102,7 +102,7 @@ export default function MobileInternetTab({
   return (
     <>
       <div className="flex flex-wrap items-center justify-end gap-2 pr-1">
-        <label className="flex h-7.75 w-full max-w-79 items-center gap-2 rounded-chip border border-line-strong bg-card pl-3 pr-3 focus-within:border-brand">
+        <label className="flex h-7.75 min-w-0 flex-1 basis-60 items-center gap-2 rounded-chip border border-line-strong bg-card pl-3 pr-3 focus-within:border-brand pointer-coarse:h-10 sm:max-w-79">
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -115,7 +115,7 @@ export default function MobileInternetTab({
         <Dropdown
           triggerLabel="Filtrer les blocs affichés"
           triggerClassName={cn(
-            "grid h-7.75 w-8.75 place-items-center rounded-chip border border-line text-brand transition-colors hover:bg-brand-soft",
+            "grid h-7.75 w-8.75 place-items-center pointer-coarse:size-10 rounded-chip border border-line text-brand transition-colors hover:bg-brand-soft",
             section !== "tout" && "bg-brand-soft",
           )}
           trigger={<SlidersIcon className="size-3.75" />}
@@ -135,11 +135,11 @@ export default function MobileInternetTab({
             ))
           }
         </Dropdown>
-        <Button variant="outline" size="xl" onClick={() => unavailable("Souscrire")}>
+        <Button variant="outline" size="xl" className="grow sm:grow-0" onClick={() => unavailable("Souscrire")}>
           <SubscribeIcon className="size-5" />
           Souscrire
         </Button>
-        <Button variant="outline" size="xl" onClick={() => unavailable("Résilier")}>
+        <Button variant="outline" size="xl" className="grow sm:grow-0" onClick={() => unavailable("Résilier")}>
           <FolderCloseIcon className="size-5" />
           Résilier
         </Button>
@@ -183,7 +183,7 @@ export default function MobileInternetTab({
                   ))}
                 </ul>
               </div>
-              <ul className="min-w-0 flex-1 space-y-2.5 border-line text-xs text-muted lg:border-l lg:pl-4">
+              <ul className="min-w-0 flex-1 basis-52 space-y-2.5 border-line lg:basis-0 text-xs text-muted lg:border-l lg:pl-4">
                 {shownLines.map((l) => (
                   <li key={l.id} className="flex justify-between gap-3 before:-mr-2 before:content-['•']">
                     <span className="min-w-0 flex-1">{l.label}</span>
@@ -216,7 +216,7 @@ export default function MobileInternetTab({
                       <span className="block truncate text-micro text-muted-soft">{c.createdAt}</span>
                     </span>
                     <CaseStatusBadge status={c.status} />
-                    <span className="ml-6 flex w-9 flex-col items-center text-mini leading-none text-success" title="SLA restant">
+                    <span className="flex w-9 sm:ml-6 flex-col items-center text-mini leading-none text-success" title="SLA restant">
                       <ClockUserIcon className="size-4" />
                       {c.slaPercent} %
                     </span>

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useProfileTabStore, type ProfileTab } from "@/stores/profile-tab-store";
 import { ORANGE_BANK, ORANGE_ENERGIE, ORANGE_MONEY } from "../account-data";
 import type { ActiveService, ClientCase, ClientProfile, ConsumptionSlice, Interaction, ResolvedComplaint } from "../types";
+import { ConsumptionTrend } from "./account-charts";
 import AccountTab from "./account-tab";
 import ActionsPanelLive from "./actions-panel-live";
 import ActiveServicesCard from "./active-services-card";
@@ -127,7 +128,7 @@ export default function ProfileWorkspace({
             id="dossier-client"
             role="tabpanel"
             aria-labelledby={`onglet-${tab}`}
-            className="min-h-122.5 rounded-b-panel bg-card p-4"
+            className="min-h-122.5 rounded-b-panel bg-card p-3 sm:p-4"
           >
             {isDetail ? (
               <Button variant="secondary" size="sm" className="mb-3" onClick={() => setView(tab)}>
@@ -137,7 +138,7 @@ export default function ProfileWorkspace({
             ) : null}
 
             {view === "synthese" ? (
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 <div className="min-w-0 space-y-3">
                   <InfoClientCard client={client} />
                   <ConsumptionCard slices={consumption} onMore={() => setView("consommation")} />
@@ -146,7 +147,7 @@ export default function ProfileWorkspace({
                   <ActiveServicesCard services={services} onMore={() => setView("services")} />
                   <InteractionsCard interactions={interactions.slice(0, 5)} onMore={() => setView("interactions")} />
                 </div>
-                <div className="min-w-0 space-y-3">
+                <div className="grid min-w-0 content-start gap-3 md:max-lg:col-span-2 md:max-lg:grid-cols-2">
                   <MobileMoneyCard balance={mobileMoneyBalance} onMore={() => setView("orange-money")} />
                   <ResolvedComplaintsCard complaints={resolved} onMore={() => setView("cases")} />
                 </div>
@@ -159,14 +160,19 @@ export default function ProfileWorkspace({
             {view === "orange-bank" ? <AccountTab sheet={ORANGE_BANK} /> : null}
             {view === "orange-energie" ? <AccountTab sheet={ORANGE_ENERGIE} /> : null}
             {view === "services" ? <ActiveServicesCard services={services} /> : null}
-            {view === "consommation" ? <ConsumptionCard slices={consumption} /> : null}
+            {view === "consommation" ? (
+              <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <ConsumptionCard slices={consumption} />
+                <ConsumptionTrend />
+              </div>
+            ) : null}
             {view === "interactions" ? <InteractionsCard interactions={interactions} title="Historique des interactions" /> : null}
             {view === "cases" ? <ClientReclamationsPanel clientId={clientId} /> : null}
           </div>
         </div>
 
         {view === "synthese" ? (
-          <aside className="min-w-0 space-y-3.25">
+          <aside className="grid min-w-0 grid-cols-1 items-start gap-3.25 md:max-xl:grid-cols-2">
             {canTakeCalls ? (
               <CallPanel call={call}>
                 <ActionsPanelLive canChat={canChat} />

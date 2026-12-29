@@ -1,6 +1,7 @@
 import { StatusBadge } from "@/components/ui/badge";
 import { formatFcfa } from "@/lib/format";
 import type { AccountSheet } from "../account-data";
+import { BalanceTrend } from "./account-charts";
 
 /** Onglet d'un compte Orange (Money, Bank, Énergie) : solde, informations et mouvements. */
 export default function AccountTab({ sheet, balance }: { sheet: AccountSheet; balance?: number }) {
@@ -40,6 +41,9 @@ export default function AccountTab({ sheet, balance }: { sheet: AccountSheet; ba
           ))}
         </ul>
       </section>
+      <div className="lg:col-span-2">
+        <BalanceTrend sheet={sheet} />
+      </div>
     </div>
   );
 }

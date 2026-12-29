@@ -2,6 +2,15 @@
  * Données de test des onglets de la Vue 360° que l'API ne fournit pas encore
  * (détail de consommation, comptes Orange Money, Orange Bank et Orange Énergie).
  */
+export const CONSUMPTION_TREND = [
+  { label: "Nov.", internet: 8200, autres: 2100, appels: 7400 },
+  { label: "Déc.", internet: 9600, autres: 4300, appels: 11200 },
+  { label: "Janv.", internet: 7900, autres: 2500, appels: 8100 },
+  { label: "Févr.", internet: 8800, autres: 1900, appels: 7700 },
+  { label: "Mars", internet: 9400, autres: 2800, appels: 9300 },
+  { label: "Avr.", internet: 10050, autres: 3300, appels: 10000 },
+];
+
 export interface AccountLine {
   id: string;
   label: string;
@@ -24,6 +33,9 @@ export interface AccountSheet {
   fields: { label: string; value: string }[];
   historyTitle: string;
   history: AccountLine[];
+  trendTitle: string;
+  /** Relevé de fin de mois, du plus ancien au plus récent. */
+  trend: [month: string, balance: number][];
 }
 
 export const ORANGE_MONEY: AccountSheet = {
@@ -40,6 +52,8 @@ export const ORANGE_MONEY: AccountSheet = {
     { id: "om3", label: "Paiement facture CIE", detail: "03.05.2026 à 09:17", amount: -18400 },
     { id: "om4", label: "Dépôt en agence", detail: "30.04.2026 à 14:33", amount: 60000 },
   ],
+  trendTitle: "Solde en fin de mois",
+  trend: [["Déc.", 38000], ["Janv.", 52500], ["Févr.", 41000], ["Mars", 64200], ["Avr.", 47800], ["Mai", 55400]],
 };
 
 export const ORANGE_BANK: AccountSheet = {
@@ -56,6 +70,8 @@ export const ORANGE_BANK: AccountSheet = {
     { id: "ob2", label: "Intérêts trimestriels", detail: "31.03.2026", amount: 1250 },
     { id: "ob3", label: "Remboursement crédit Tik Tak", detail: "15.03.2026", amount: -35000 },
   ],
+  trendTitle: "Épargne en fin de mois",
+  trend: [["Déc.", 82000], ["Janv.", 95000], ["Févr.", 110000], ["Mars", 128750], ["Avr.", 130000], ["Mai", 150000]],
 };
 
 export const ORANGE_ENERGIE: AccountSheet = {
@@ -72,4 +88,6 @@ export const ORANGE_ENERGIE: AccountSheet = {
     { id: "oe2", label: "Mensualité avril 2026", detail: "05.04.2026", amount: 6000 },
     { id: "oe3", label: "Mensualité mars 2026", detail: "06.03.2026", amount: 6000 },
   ],
+  trendTitle: "Reste à payer en fin de mois",
+  trend: [["Déc.", 72000], ["Janv.", 66000], ["Févr.", 60000], ["Mars", 54000], ["Avr.", 48000], ["Mai", 42000]],
 };
