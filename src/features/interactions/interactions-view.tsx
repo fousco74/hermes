@@ -1,115 +1,116 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { cn } from "@/lib/utils";
+import { ConnectIcon, PersonIcon, PhoneSolidIcon, TimeIcon } from "@/components/icons";
+import { RankedBars, StackedColumns } from "@/components/ui/chart";
+import { createColumns, DataTable, type DataColumn } from "@/components/ui/data-table";
+import { StatCard } from "@/components/ui/stat-card";
+import { FilterTabs } from "@/components/ui/tabs";
 import { getJSON } from "@/lib/api";
-import {
-  ChatFillIcon,
-  PhoneOutlineIcon,
-  PhoneSolidIcon,
-  TownHallIcon,
-} from "@/components/icons";
+import { CHANNEL_META, CHANNEL_ORDER, CHANNEL_SERIES } from "@/lib/channels";
+import { countPerDay } from "@/lib/daily";
+import { cn } from "@/lib/utils";
 import type { InteractionChannelDTO, InteractionDTO } from "@/types/api";
-
-const CHANNEL_META: Record<
-  InteractionChannelDTO,
-  { label: string; icon: typeof ChatFillIcon; className: string }
-> = {
-  "appel-entrant": { label: "Appel entrant", icon: PhoneOutlineIcon, className: "bg-info-tint text-info" },
-  "appel-sortant": { label: "Appel sortant", icon: PhoneSolidIcon, className: "bg-success-tint text-success" },
-  agence: { label: "Agence", icon: TownHallIcon, className: "bg-brand-soft text-brand" },
-  chat: { label: "Chat", icon: ChatFillIcon, className: "bg-accent-pink-soft text-accent-pink" },
-};
 
 type Filter = "tout" | InteractionChannelDTO;
 
-const TABS: { id: Filter; label: string }[] = [
-  { id: "tout", label: "Tout" },
-  { id: "appel-entrant", label: "Appels entrants" },
-  { id: "appel-sortant", label: "Appels sortants" },
-  { id: "agence", label: "Agence" },
-  { id: "chat", label: "Chat" },
+const DAYS = 21;
+const EMPTY: InteractionDTO[] = [];
+
+const column = createColumns<InteractionDTO>();
+const COLUMNS: DataColumn<InteractionDTO>[] = [
+  column.accessor((i) => CHANNEL_META[i.channel].label, {
+    id: "canal",
+    meta: { label: "Canal", primary: true },
+    cell: ({ row, getValue }) => {
+      const meta = CHANNEL_META[row.original.channel];
+      return (
+        <span className="flex items-center gap-2.5 font-bold text-ink">
+          <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", meta.className)}>
+            <meta.icon className="size-4" />
+          </span>
+          {getValue()}
+        </span>
+      );
+    },
+  }),
+  column.accessor("clientName", {
+    meta: { label: "Client" },
+    cell: ({ row, getValue }) => (
+      <Link href={`/vue-360/${row.original.clientId}`} className="text-brand underline-offset-2 hover:underline">
+        {getValue()}
+      </Link>
+    ),
+  }),
+  column.accessor("title", { meta: { label: "Objet" } }),
+  column.accessor("subtitle", { meta: { label: "Détail" }, cell: (c) => <span className="min-w-0 break-words">{c.getValue() || "—"}</span> }),
+  // Année en premier pour que le tri texte suive l'ordre chronologique.
+  column.accessor((i) => `${i.dateLabel.split(".").reverse().join("-")} ${i.timeLabel}`, {
+    id: "date",
+    meta: { label: "Date", align: "end" },
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap">
+        {row.original.dateLabel} · {row.original.timeLabel}
+      </span>
+    ),
+  }),
 ];
 
 export default function InteractionsView() {
-  const [tab, setTab] = useState<Filter>("tout");
-
-  const { data = [], isLoading, isError, error } = useQuery({
+  const [filter, setFilter] = useState<Filter>("tout");
+  const { data = EMPTY, isLoading, isError, error } = useQuery({
     queryKey: ["interactions"],
     queryFn: () => getJSON<InteractionDTO[]>("/api/interactions"),
   });
 
-  const visible = useMemo(
-    () => (tab === "tout" ? data : data.filter((i) => i.channel === tab)),
-    [data, tab],
-  );
+  const visible = useMemo(() => (filter === "tout" ? data : data.filter((i) => i.channel === filter)), [data, filter]);
+  const perDay = useMemo(() => countPerDay(data, DAYS, CHANNEL_ORDER, (i) => i.channel), [data]);
+  const countOf = (channel: InteractionChannelDTO) => data.filter((i) => i.channel === channel).length;
+  const today = new Date().toDateString();
+  const calls = countOf("appel-entrant") + countOf("appel-sortant");
 
   return (
-    <section className="rounded-panel bg-card p-6 shadow-card">
-      <div className="flex items-center gap-2.5">
-        <h2 className="text-sm font-bold text-ink">Interactions</h2>
-        <span className="grid h-[25px] min-w-[35px] place-items-center rounded-chip bg-brand-soft px-2 text-xs font-bold text-brand shadow-card">
-          {data.length}
-        </span>
+    <div className="space-y-3.5">
+      <section aria-label="Indicateurs" className="grid grid-cols-2 gap-2.5 md:gap-3.5 xl:grid-cols-4">
+        <StatCard tone="info" icon={ConnectIcon} label="Dernières interactions" value={data.length} />
+        <StatCard tone="pink" icon={TimeIcon} label="Aujourd'hui" value={data.filter((i) => new Date(i.createdAt).toDateString() === today).length} />
+        <StatCard tone="success" icon={PhoneSolidIcon} label="Part des appels" value={data.length ? Math.round((calls / data.length) * 100) : 0} unit="%" />
+        <StatCard tone="brand" icon={PersonIcon} label="Clients contactés" value={new Set(data.map((i) => i.clientId)).size} />
+      </section>
+
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-3">
+        <StackedColumns className="xl:col-span-2" title="Interactions par jour" subtitle={`${DAYS} derniers jours, par canal`} points={perDay} series={CHANNEL_SERIES} />
+        <RankedBars
+          title="Répartition par canal"
+          subtitle="Sur les dernières interactions"
+          items={CHANNEL_ORDER.map((c) => ({ label: CHANNEL_META[c].plural, value: countOf(c), color: CHANNEL_META[c].color })).sort((a, b) => b.value - a.value)}
+        />
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-6 border-b border-black/10">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={cn(
-              "-mb-px border-b-[3px] pb-2 text-sm transition-colors",
-              tab === t.id
-                ? "border-brand text-brand"
-                : "border-transparent text-muted hover:text-ink",
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4 space-y-3">
-        {isLoading ? <p className="text-sm text-muted-soft">Chargement…</p> : null}
-        {isError ? (
-          <p className="text-sm text-danger">{(error as Error)?.message}</p>
-        ) : null}
-        {!isLoading && visible.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-soft">Aucune interaction.</p>
-        ) : null}
-
-        {visible.map((i) => {
-          const meta = CHANNEL_META[i.channel];
-          const Icon = meta.icon;
-          return (
-            <article
-              key={i.id}
-              className="flex items-center gap-4 rounded-row border border-black/5 p-3"
-            >
-              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", meta.className)}>
-                <Icon className="h-5 w-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-ink">{i.title}</p>
-                <p className="truncate text-xs text-muted">{i.subtitle}</p>
-              </div>
-              <div className="hidden items-center gap-2 sm:flex">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-micro text-white">
-                  {i.clientInitials}
-                </span>
-                <span className="text-xs text-ink">{i.clientName}</span>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-xs font-bold text-ink">{i.timeLabel}</p>
-                <p className="text-micro text-muted-soft">{i.dateLabel}</p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
+      <DataTable
+        title="Interactions"
+        data={visible}
+        columns={COLUMNS}
+        exportName="interactions"
+        searchPlaceholder="Rechercher un client, un objet…"
+        initialSorting={[{ id: "date", desc: true }]}
+        isLoading={isLoading}
+        error={isError ? (error as Error).message : undefined}
+        emptyLabel="Aucune interaction."
+        filters={
+          <FilterTabs
+            label="Filtrer par canal"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "tout" as Filter, label: "Tout", count: data.length },
+              ...CHANNEL_ORDER.map((c) => ({ value: c as Filter, label: CHANNEL_META[c].plural, count: countOf(c) })),
+            ]}
+          />
+        }
+      />
+    </div>
   );
 }

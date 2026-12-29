@@ -9,10 +9,13 @@ import { StatCard } from "@/components/ui/stat-card";
 import {
   ComplaintIcon,
   ConnectIcon,
-  PersonIcon,
   QueueIcon,
+  TimeIcon,
 } from "@/components/icons";
+import { Card } from "@/components/ui/panel";
+import { openCaseCount } from "@/lib/case-stats";
 import type { ReclamationStatus, StatsDTO } from "@/types/api";
+import AnalyticsSection from "./analytics-section";
 
 const STATUS_TONE: Record<ReclamationStatus, GaugeTone> = {
   NOUVEAU: "info",
@@ -39,38 +42,48 @@ export default function DashboardView() {
 
   return (
     <div className="space-y-6">
-      <section className="grid grid-cols-2 gap-5 xl:grid-cols-4">
-        <StatCard label="Clients" value={data.clients} icon={PersonIcon} tone="brand" />
-        <StatCard label="File d'attente" value={data.queueWaiting} icon={QueueIcon} tone="info" />
-        <StatCard label="Interactions" value={data.interactions} icon={ConnectIcon} tone="success" />
-        <StatCard label="Réclamations" value={data.reclamationsTotal} icon={ComplaintIcon} tone="danger" />
+      <section aria-label="En ce moment" className="space-y-3.5">
+        <h1 className="text-heading font-bold text-ink">En ce moment</h1>
+        <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 xl:grid-cols-4">
+          <StatCard label="Clients en attente" value={data.queueWaiting} unit="Clients" icon={QueueIcon} tone="brand" />
+          <StatCard label="Temps d'attente moyen" value={data.avgWaitLabel} unit="min" icon={TimeIcon} tone="pink" />
+          <StatCard label="Interactions du jour" value={data.interactionsToday} icon={ConnectIcon} tone="info" />
+          <StatCard label="Réclamations ouvertes" value={openCaseCount(data)} unit={`sur ${data.reclamationsTotal}`} icon={ComplaintIcon} tone="danger" />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,344px)]">
+          <Card aria-label="Cases par statut" className="p-4 sm:p-5">
+            <h2 className="text-sm font-bold text-ink">Cases par statut</h2>
+            <div className="mt-4 space-y-3.5">
+              {data.reclamationsByStatus.map((row) => (
+                <div key={row.status} className="flex items-center gap-3">
+                  <span className="w-20 shrink-0 text-xs text-muted">{STATUS_LABELS[row.status]}</span>
+                  <Gauge value={(row.count / maxStatus) * 100} tone={STATUS_TONE[row.status]} label={STATUS_LABELS[row.status]} className="h-2.5 min-w-0 flex-1" />
+                  <span className="w-8 shrink-0 text-right text-xs font-bold tabular-nums text-ink">{row.count}</span>
+                </div>
+              ))}
+            </div>
+          </Card>
+          <Card aria-label="Portefeuille" className="p-4 sm:p-5">
+            <h2 className="text-sm font-bold text-ink">Portefeuille</h2>
+            <dl className="mt-3 divide-y divide-line text-xs">
+              {[
+                ["Clients", data.clients.toLocaleString("fr-FR")],
+                ["Abonnements actifs", data.servicesActive.toLocaleString("fr-FR")],
+                ["Solde Mobile Money cumulé", formatFcfa(data.mobileMoneyTotal)],
+                ["SLA restant moyen", `${data.slaAverage} %`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="text-sm font-bold text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_344px]">
-        <section className="rounded-panel bg-card p-6 shadow-card">
-          <h2 className="text-sm font-bold text-ink">Réclamations par statut</h2>
-          <div className="mt-5 space-y-4">
-            {data.reclamationsByStatus.map((row) => (
-              <div key={row.status} className="flex items-center gap-3">
-                <span className="w-24 shrink-0 text-xs text-muted">{STATUS_LABELS[row.status]}</span>
-                <Gauge value={(row.count / maxStatus) * 100} tone={STATUS_TONE[row.status]} label={STATUS_LABELS[row.status]} className="h-3 flex-1" />
-                <span className="w-8 shrink-0 text-right text-xs font-bold text-ink">{row.count}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <div className="space-y-6">
-          <section className="rounded-panel bg-card p-6 shadow-card">
-            <p className="text-sm font-bold text-ink">Solde Mobile Money (cumul)</p>
-            <p className="mt-3 text-2xl font-bold text-brand">{formatFcfa(data.mobileMoneyTotal)}</p>
-          </section>
-          <section className="rounded-panel bg-card p-6 shadow-card">
-            <p className="text-sm font-bold text-ink">Abonnements actifs</p>
-            <p className="mt-3 text-2xl font-bold text-ink">{data.servicesActive}</p>
-          </section>
-        </div>
-      </div>
+      <AnalyticsSection />
     </div>
   );
 }
