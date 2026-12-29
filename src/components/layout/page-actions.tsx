@@ -28,24 +28,24 @@ export default function PageActions({
   };
 
   return (
-    <div className="flex flex-wrap justify-end gap-3 pr-4.5">
+    <div className="flex flex-wrap justify-end gap-2 sm:gap-3 md:pr-4.5">
       <Button variant="outline" size="xl" aria-label="Demander au conseiller AI" onClick={focusAdvisor} className="w-12.5">
         <BulbIcon className="size-5" />
       </Button>
-      <ButtonLink href="/cases/nouveau" variant="outline" size="xl" className="min-w-37.5">
+      <ButtonLink href="/cases/nouveau" variant="outline" size="xl" className="grow sm:min-w-37.5 sm:grow-0">
         <FolderAddIcon className="size-5" />
         Créer un case
       </ButtonLink>
       <Button
         variant="outline"
         size="xl"
-        className="min-w-43.75"
+        className="grow sm:min-w-43.75 sm:grow-0"
         onClick={() => toast.info("L'écran de commande n'est pas encore disponible")}
       >
         <OrderIcon className="size-4.5" />
         {orderLabel}
       </Button>
-      {canTakeCalls ? <NextClientButton /> : null}
+      {canTakeCalls ? <NextClientButton className="grow sm:min-w-37.5 sm:grow-0" /> : null}
     </div>
   );
 }

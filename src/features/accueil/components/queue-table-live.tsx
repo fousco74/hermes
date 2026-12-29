@@ -42,8 +42,8 @@ export default function QueueTableLive() {
   const { page, pageCount, setPage, pageItems } = usePagination(visible, PAGE_SIZE);
 
   return (
-    <Card className="flex min-w-0 flex-col p-6">
-      <div className="flex items-center justify-between">
+    <Card className="flex min-w-0 flex-col p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <h2 className="text-sm font-bold text-ink">{"File d'attente"}</h2>
           <span className="grid h-[25px] min-w-[35px] place-items-center rounded-chip bg-brand-soft px-2 text-xs font-bold text-brand shadow-card">
@@ -78,9 +78,9 @@ export default function QueueTableLive() {
         ))}
       </div>
 
-      <div className="mt-2 flex-1 overflow-x-auto xl:overflow-visible">
-        <table className="w-full border-collapse">
-          <thead>
+      <div className="@container mt-2 flex-1">
+        <table className="block w-full border-collapse @xl:table">
+          <thead className="hidden @xl:table-header-group">
             <tr className="text-left text-sm font-bold text-ink">
               <th className="py-3 text-center font-bold">Position</th>
               <th className="py-3 font-bold">Client</th>
@@ -90,14 +90,14 @@ export default function QueueTableLive() {
               <th className="py-3 text-right font-bold">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="block @xl:table-row-group">
             {pageItems.map((entry) => {
               const isRepeat = entry.contactsToday >= REPEAT_THRESHOLD;
               return (
-              <tr key={entry.id} className="border-b border-black/5 last:border-b-0">
-                <td className="py-3 text-center text-xs font-bold text-ink">{entry.position}</td>
-                <td className="py-3">
-                  <div className="flex items-center gap-1.5">
+              <tr key={entry.id} className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 border-b border-black/5 py-3 last:border-b-0 @xl:table-row">
+                <td className="text-center text-xs font-bold text-ink @xl:py-3">{entry.position}</td>
+                <td className="@xl:py-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <p
                       className={cn(
                         "text-xs font-bold",
@@ -118,14 +118,14 @@ export default function QueueTableLive() {
                   </div>
                   <p className="text-xs text-muted">{entry.name}</p>
                 </td>
-                <td className="py-3 text-xs">
+                <td className="col-start-3 row-start-2 text-xs @xl:py-3">
                   <ChannelCell channel={entry.channel} />
                 </td>
-                <td className="py-3 text-center text-xs text-muted">{entry.waitTime}</td>
-                <td className="py-3 text-xs text-muted">{entry.reason}</td>
-                <td className="py-3">
-                  <div className="flex items-center justify-end gap-2 pr-2">
-                    <Button variant="light" size="sm" onClick={() => take.mutate(entry)} disabled={take.isPending}>
+                <td className="text-center text-xs font-bold text-ink @xl:py-3 @xl:font-normal @xl:text-muted">{entry.waitTime}</td>
+                <td className="col-start-2 row-start-2 text-xs text-muted @xl:py-3">{entry.reason}</td>
+                <td className="col-span-3 @xl:py-3">
+                  <div className="flex items-center justify-end gap-2 @xl:pr-2">
+                    <Button variant="light" size="sm" className="grow @xl:grow-0" onClick={() => take.mutate(entry)} disabled={take.isPending}>
                       Prendre en charge
                     </Button>
                     <QueueRowMenu entry={entry} />
@@ -136,22 +136,22 @@ export default function QueueTableLive() {
             })}
 
             {isLoading ? (
-              <tr>
-                <td colSpan={6} className="py-10 text-center text-sm text-muted">
+              <tr className="block @xl:table-row">
+                <td colSpan={6} className="block @xl:table-cell py-10 text-center text-sm text-muted">
                   Chargement de la file…
                 </td>
               </tr>
             ) : null}
             {isError ? (
-              <tr>
-                <td colSpan={6} className="py-10 text-center text-sm text-danger">
+              <tr className="block @xl:table-row">
+                <td colSpan={6} className="block @xl:table-cell py-10 text-center text-sm text-danger">
                   {(error as Error)?.message ?? "Erreur de chargement"}
                 </td>
               </tr>
             ) : null}
             {!isLoading && !isError && visible.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-10 text-center text-sm text-muted">
+              <tr className="block @xl:table-row">
+                <td colSpan={6} className="block @xl:table-cell py-10 text-center text-sm text-muted">
                   Aucun client dans cette file.
                 </td>
               </tr>

@@ -21,7 +21,8 @@ const FILTERS: { value: ChannelFilter; label: string }[] = [
 ];
 
 const PAGE_SIZE = 5;
-const COLUMNS = "grid grid-cols-[44px_minmax(110px,1.3fr)_76px_minmax(90px,1.1fr)_148px] items-center gap-x-2";
+/** Colonnes du tableau, dès que le panneau est assez large (sinon chaque ligne devient une carte). */
+const COLUMNS = "@[30.5rem]:grid-cols-[44px_minmax(100px,1.3fr)_72px_minmax(80px,1.1fr)_146px] items-center gap-x-2";
 
 /** Menu « … » d'une ligne de la file. */
 export function QueueRowMenu({ entry }: { entry: QueueItemDTO }) {
@@ -29,7 +30,7 @@ export function QueueRowMenu({ entry }: { entry: QueueItemDTO }) {
   return (
     <Dropdown
       triggerLabel={`Plus d'actions pour ${entry.name}`}
-      triggerClassName="grid size-6 place-items-center rounded-chip text-ink hover:bg-surface"
+      triggerClassName="grid size-6 place-items-center rounded-chip text-ink pointer-coarse:size-9 hover:bg-surface"
       trigger={<DotsIcon className="size-5" />}
     >
       {(close) => (
@@ -64,7 +65,7 @@ export default function QueuePanelLive({ canTake }: { canTake: boolean }) {
   const { page, pageCount, setPage, pageItems } = usePagination(visible, PAGE_SIZE);
 
   return (
-    <section className="flex min-w-0 flex-col rounded-panel bg-surface px-4 pb-4.5 pt-3.5 2xl:min-h-136 2xl:pl-6.5 2xl:pr-10.5">
+    <section className="flex min-w-0 flex-col rounded-panel bg-surface px-4 pb-4.5 pt-3.5 2xl:min-h-136 min-[93.75rem]:pl-6.5 min-[93.75rem]:pr-10.5">
       <div className="flex items-center justify-between gap-3 pl-2">
         <h2 className="flex items-center gap-1.5 text-sm font-bold text-ink">
           <QueueIcon className="size-6" />
@@ -99,14 +100,14 @@ export default function QueuePanelLive({ canTake }: { canTake: boolean }) {
           </Dropdown>
           <button type="button" onClick={() => refetch()} className={buttonClasses({ variant: "light", size: "sm" })}>
             <RefreshIcon className={cn("size-4", isFetching && "animate-spin")} />
-            Actualiser
+            <span className="max-sm:sr-only">Actualiser</span>
           </button>
         </div>
       </div>
 
-      <div className="mt-8 min-w-0 flex-1 overflow-x-auto md:overflow-visible">
-        <div role="table" aria-label="File d'attente" className="min-w-130">
-          <div role="row" className={cn(COLUMNS, "px-2 text-xs font-bold text-ink")}>
+      <div className="@container mt-4 min-w-0 flex-1 sm:mt-8">
+        <div role="table" aria-label="File d'attente">
+          <div role="row" className={cn(COLUMNS, "hidden px-2 text-xs font-bold text-ink @[30.5rem]:grid")}>
             <span role="columnheader">Position</span>
             <span role="columnheader" className="text-center">Client</span>
             <span role="columnheader" className="-mx-2 whitespace-nowrap text-center">{"Temps d'attente"}</span>
@@ -119,9 +120,9 @@ export default function QueuePanelLive({ canTake }: { canTake: boolean }) {
               const repeat = entry.contactsToday >= REPEAT_THRESHOLD;
               const gauge = waitGauge(entry.waitTime);
               return (
-                <div key={entry.id} role="row" className={cn(COLUMNS, "min-h-16.75 rounded-field bg-card px-2 py-2 shadow-card")}>
+                <div key={entry.id} role="row" className={cn(COLUMNS, "grid min-h-16.75 grid-cols-[28px_minmax(0,1fr)_auto] gap-y-2.5 rounded-field bg-card px-2 py-3 shadow-card @[30.5rem]:py-2")}>
                   <span role="cell" className="text-center text-xs font-bold text-ink">{entry.position}</span>
-                  <div role="cell" className="min-w-0 text-center text-xs">
+                  <div role="cell" className="min-w-0 text-xs @[30.5rem]:text-center">
                     <p
                       className={cn("whitespace-nowrap font-bold", repeat ? "text-danger" : "text-ink")}
                       title={repeat ? `A contacté le centre ${entry.contactsToday} fois aujourd'hui` : undefined}
@@ -135,10 +136,10 @@ export default function QueuePanelLive({ canTake }: { canTake: boolean }) {
                     {entry.waitTime}
                     <Gauge value={gauge.value} tone={gauge.tone} label="Délai d'attente restant" />
                   </div>
-                  <p role="cell" className="line-clamp-2 text-center text-mini leading-3 text-muted">{entry.reason}</p>
-                  <div role="cell" className="flex items-center justify-end gap-1">
+                  <p role="cell" className="col-span-2 col-start-2 line-clamp-2 text-mini leading-3.5 text-muted @[30.5rem]:col-span-1 @[30.5rem]:col-start-auto @[30.5rem]:text-center @[30.5rem]:leading-3">{entry.reason}</p>
+                  <div role="cell" className="col-span-3 flex items-center justify-end gap-1 @[30.5rem]:col-span-1">
                     {canTake ? (
-                      <Button variant="take" size="sm" disabled={take.isPending} onClick={() => take.mutate(entry)} className="px-2 text-mini">
+                      <Button variant="take" size="sm" disabled={take.isPending} onClick={() => take.mutate(entry)} className="grow px-2 text-mini @[30.5rem]:grow-0">
                         Prendre en charge
                       </Button>
                     ) : null}

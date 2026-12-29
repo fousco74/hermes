@@ -61,7 +61,7 @@ export function SortableList<T>({
         return (
           <li
             key={getKey(item)}
-            className="flex items-center gap-1.5"
+            className={cn("flex items-center gap-1.5", trailing && "flex-wrap sm:flex-nowrap")}
             onDragOver={(e) => {
               if (dragIndex === null) return;
               e.preventDefault();

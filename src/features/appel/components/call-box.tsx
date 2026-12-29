@@ -10,7 +10,7 @@ export default function CallBox({ call }: { call: ActiveCallDTO }) {
   return (
     <dl
       aria-label="Appel en cours"
-      className="flex h-14.75 w-86.5 max-w-full items-center justify-between gap-6 rounded-chip border border-ink px-5 text-micro text-ink"
+      className="flex h-14.75 w-86.5 max-w-full items-center justify-between gap-4 rounded-chip border border-ink px-3 sm:gap-6 sm:px-5 text-micro text-ink"
     >
       <div>
         <dt>Durée</dt>

@@ -10,11 +10,11 @@ export default async function AppLayout({
   if (!session) redirect("/login");
 
   return (
-    <div className="flex min-h-screen bg-page">
+    <div className="flex min-h-dvh bg-page">
       <Sidebar role={session.role} />
-      <div className="min-w-0 flex-1 px-4.5">
+      <div className="mx-auto min-w-0 max-w-app flex-1 px-3 md:px-4.5">
         <Header role={session.role} userName={session.name} />
-        <main className="pb-6 pt-5">{children}</main>
+        <main className="pb-20 pt-4 md:pb-6 md:pt-5">{children}</main>
       </div>
     </div>
   );

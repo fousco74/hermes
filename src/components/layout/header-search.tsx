@@ -8,11 +8,11 @@ import type { ClientSummaryDTO } from "@/types/api";
 
 type Mode = "numero" | "nom" | "id" | "email";
 
-const MODES: { value: Mode; label: string; field: (c: ClientSummaryDTO) => string }[] = [
-  { value: "numero", label: "Recherche par numéro", field: (c) => c.phone },
-  { value: "nom", label: "Recherche par nom", field: (c) => c.name },
-  { value: "id", label: "Recherche par ID client", field: (c) => c.clientCode },
-  { value: "email", label: "Recherche par e-mail", field: (c) => c.email },
+const MODES: { value: Mode; label: string; short: string; field: (c: ClientSummaryDTO) => string }[] = [
+  { value: "numero", label: "Recherche par numéro", short: "Numéro", field: (c) => c.phone },
+  { value: "nom", label: "Recherche par nom", short: "Nom", field: (c) => c.name },
+  { value: "id", label: "Recherche par ID client", short: "ID client", field: (c) => c.clientCode },
+  { value: "email", label: "Recherche par e-mail", short: "E-mail", field: (c) => c.email },
 ];
 
 export const HEADER_SEARCH_ID = "header-client-search";
@@ -42,10 +42,11 @@ export default function HeaderSearch() {
       leading={
         <Dropdown
           align="start"
-          triggerClassName="flex h-8.75 w-47.75 items-center justify-center gap-1.5 whitespace-nowrap rounded-field bg-surface text-sm text-brand transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
+          triggerClassName="flex h-8.75 items-center justify-center gap-1.5 whitespace-nowrap rounded-field bg-surface px-3 text-sm text-brand lg:w-47.75 lg:px-0 transition-colors hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
           trigger={
             <>
-              {current.label}
+              <span className="lg:hidden">{current.short}</span>
+              <span className="hidden lg:inline">{current.label}</span>
               <ChevronDownIcon className="size-4" />
             </>
           }

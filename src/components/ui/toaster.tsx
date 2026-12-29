@@ -8,7 +8,7 @@ export default function Toaster() {
   const dismiss = useToastStore((state) => state.dismiss);
 
   return (
-    <div className="pointer-events-none fixed right-6 top-28 z-50 flex w-[330px] flex-col gap-2">
+    <div className="pointer-events-none fixed inset-x-3 top-34 z-50 flex sm:left-auto sm:right-6 sm:w-82.5 md:top-28 flex-col gap-2">
       {toasts.map((t) => (
         <button
           key={t.id}

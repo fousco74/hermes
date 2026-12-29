@@ -64,7 +64,7 @@ export default function ClientSearch({
       <div
         className={cn(
           "flex items-center shadow-field focus-within:ring-2 focus-within:ring-brand/40",
-          variant === "header" ? "h-15 gap-3 rounded-panel bg-card pl-3 pr-4.5" : "h-8.75 gap-2 rounded-field bg-surface px-3",
+          variant === "header" ? "h-13 gap-3 rounded-panel bg-card pl-2 pr-4 md:h-15 md:pl-3 md:pr-4.5" : "h-8.75 gap-2 rounded-field bg-surface px-3",
         )}
       >
         {leading}

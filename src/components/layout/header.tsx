@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/stores/toast-store";
 import { NOTIFICATIONS, UNREAD_MESSAGES } from "./data";
 import HeaderSearch from "./header-search";
+import Logo from "./logo";
+import MobileNav from "./mobile-nav";
 import Today from "./today";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -32,18 +34,22 @@ export default function Header({ role, userName }: { role: Role; userName: strin
   };
 
   return (
-    <header className="sticky top-0 z-30 grid grid-cols-1 gap-3.75 bg-page pt-3.25 lg:grid-cols-[minmax(0,1036fr)_minmax(290px,312fr)]">
-      <div className="flex min-h-22.25 flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-panel bg-surface py-3 pl-5 pr-4.25 xl:flex-nowrap xl:py-0 2xl:pl-9.5">
+    <header className="sticky top-0 z-30 flex flex-col gap-2 bg-page pt-2 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-3.75 md:pt-3.25 lg:grid-cols-[minmax(0,1036fr)_minmax(290px,312fr)]">
+      <div className="flex items-center justify-between gap-6 rounded-panel md:min-h-22.25 md:bg-surface md:px-4.25 xl:pl-5 2xl:pl-9.5">
         <Today />
         <div className="w-full xl:max-w-157">
           <HeaderSearch />
         </div>
       </div>
 
-      <div className="flex min-h-22.25 items-center gap-3.25 rounded-panel bg-surface px-5 2xl:pl-7">
+      <div className="order-first flex min-h-15 items-center gap-2 rounded-panel bg-surface px-2 md:order-none md:min-h-22.25 md:gap-3.25 md:px-5 2xl:pl-7">
+        <MobileNav role={role} />
+        <Link href="/" aria-label="Hermès, accueil" className="mr-auto md:hidden">
+          <Logo inline />
+        </Link>
         <Dropdown
           triggerLabel={`Notifications (${unread} non lues)`}
-          triggerClassName={cn("relative grid size-8.75 place-items-center rounded-full text-ink transition-colors hover:bg-card", FOCUS)}
+          triggerClassName={cn("relative grid size-8.75 place-items-center rounded-full text-ink pointer-coarse:size-11 transition-colors hover:bg-card", FOCUS)}
           trigger={
             <>
               <BellIcon className="size-5.25" />
@@ -72,7 +78,7 @@ export default function Header({ role, userName }: { role: Role; userName: strin
           <Link
             href="/chat"
             aria-label={`Messagerie (${UNREAD_MESSAGES} messages non lus)`}
-            className={cn("grid size-8.75 shrink-0 place-items-center rounded-full bg-black text-white transition-opacity hover:opacity-80", FOCUS)}
+            className={cn("grid size-8.75 shrink-0 place-items-center rounded-full bg-black max-[22rem]:hidden pointer-coarse:size-11 text-white transition-opacity hover:opacity-80", FOCUS)}
           >
             <MessageLineIcon className="size-3.75" />
           </Link>
@@ -84,7 +90,7 @@ export default function Header({ role, userName }: { role: Role; userName: strin
           trigger={
             <>
               <Avatar name={userName} />
-              <span className="min-w-0 leading-tight">
+              <span className="hidden min-w-0 leading-tight lg:block">
                 <span className="block truncate font-bold">{userName}</span>
                 <span className="block truncate">{ROLE_LABELS[role]}</span>
               </span>

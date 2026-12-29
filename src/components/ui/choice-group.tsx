@@ -54,7 +54,7 @@ export function ChoiceGroup<T extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex items-center justify-center gap-1.25 rounded-chip bg-surface px-2 text-sm leading-6 transition-shadow",
+              "inline-flex items-center justify-center gap-1.25 rounded-chip bg-surface px-2 text-sm leading-6 transition-shadow pointer-coarse:h-9",
               size === "sm" ? "h-6" : "h-7",
               option.textClass ?? "text-muted",
               selected

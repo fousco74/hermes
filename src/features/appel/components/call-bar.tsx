@@ -16,7 +16,7 @@ export default function CallBar() {
       aria-label="Appel"
       className="flex min-h-28.5 items-center gap-3 rounded-panel bg-gradient-night px-3 py-3 text-white shadow-card"
     >
-      <GripDotsIcon className="size-5.5 shrink-0 text-muted" />
+      <GripDotsIcon className="hidden size-5.5 shrink-0 text-muted md:block" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-3 px-1">
           <h2 className="flex items-center gap-1.5 text-sm font-bold">
@@ -29,9 +29,9 @@ export default function CallBar() {
             </p>
           ) : null}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-          <p className="min-w-22 px-1 text-display tabular-nums">{duration}</p>
-          <dl className="flex h-14.5 min-w-40 flex-1 flex-col justify-between rounded-chip border border-night-control px-2.5 py-1.5 text-micro text-white/80">
+        <div className="mt-2.5 flex flex-wrap sm:mt-1.5 items-center gap-2.5">
+          <p className="mr-auto min-w-22 px-1 text-display sm:mr-0 tabular-nums">{duration}</p>
+          <dl className="order-1 flex h-14.5 min-w-40 flex-1 basis-full flex-col sm:order-none sm:basis-0 justify-between rounded-chip border border-night-control px-2.5 py-1.5 text-micro text-white/80">
             <div className="flex justify-between gap-3">
               <dt>Heure de début</dt>
               <dd>{call ? formatTimeFr(new Date(call.startedAt)) : "—"}</dd>
@@ -42,11 +42,11 @@ export default function CallBar() {
             </div>
           </dl>
           <MuteAndHold size="bar" disabled={!call} />
-          <NextClientButton size="md" />
+          <NextClientButton size="md" className="order-2 basis-full sm:order-none sm:min-w-37.5 sm:basis-auto" />
           <HangupButton size="bar" disabled={!call} />
         </div>
       </div>
-      <GripDotsIcon className="size-5.5 shrink-0 text-muted" />
+      <GripDotsIcon className="hidden size-5.5 shrink-0 text-muted md:block" />
     </section>
   );
 }

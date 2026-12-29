@@ -13,7 +13,7 @@ export default function Today() {
   const label = date ? `${DATE.format(date)}, ${TIME.format(date)}` : "";
 
   return (
-    <p className="flex h-10.5 min-w-54.5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-chip border border-line px-4.5 text-caption text-muted">
+    <p className="hidden h-10.5 min-w-54.5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-chip border border-line px-4.5 text-caption text-muted xl:flex">
       <CalendarSearchIcon className="size-5.5 shrink-0 text-brand" />
       <span className="first-letter:uppercase">{label}</span>
     </p>
